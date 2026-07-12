@@ -1,0 +1,42 @@
+{
+  "title": "Finaliser la commande",
+  "sections": {
+    "contact": "Informations de livraison"
+  },
+  "form": {
+    "fullName": "Nom complet",
+    "phone": "Numéro de téléphone",
+    "city": "Ville",
+    "address": "Adresse complète",
+    "notes": "Notes sur la commande (optionnel)",
+    "notesPlaceholder": "Instructions particulières pour la livraison..."
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire",
+    "phoneInvalid": "Numéro de téléphone invalide"
+  },
+  "paymentMethod": "Mode de paiement",
+  "cod": "Paiement à la livraison",
+  "codDesc": "Payez en espèces à la réception de votre commande",
+  "online": "Paiement en ligne",
+  "onlineComingSoon": "Bientôt disponible : CMI, Visa, Mastercard, PayPal",
+  "comingSoon": "Bientôt",
+  "orderMethod": "Comment souhaitez-vous commander ?",
+  "websiteOrder": "Commander via le site",
+  "websiteOrderDesc": "Votre commande est enregistrée directement dans notre système.",
+  "whatsappOrder": "Commander via WhatsApp",
+  "whatsappOrderDesc": "Vous serez redirigé(e) vers WhatsApp pour confirmer votre commande.",
+  "orderSummary": "Récapitulatif",
+  "subtotal": "Sous-total",
+  "shipping": "Livraison",
+  "freeShipping": "Gratuite",
+  "total": "Total",
+  "confirmOrder": "Confirmer la commande",
+  "confirmOrderWhatsapp": "Confirmer via WhatsApp",
+  "submitting": "Envoi en cours...",
+  "successTitle": "Merci pour votre commande !",
+  "successText": "Votre commande n°{{orderNumber}} a été enregistrée avec succès.",
+  "websiteOrderConfirmed": "Nous vous contacterons bientôt pour confirmer votre commande.",
+  "continueWhatsapp": "Continuer sur WhatsApp",
+  "errorGeneric": "Impossible d'enregistrer votre commande. Veuillez réessayer."
+}

@@ -1,0 +1,35 @@
+{
+  "hero": {
+    "title": "L'élégance à chaque instant",
+    "subtitle": "Découvrez notre collection de bijoux, sacs, lunettes et valises cabine pensée pour la femme marocaine moderne.",
+    "cta": "Découvrir la collection"
+  },
+  "sections": {
+    "categories": "Nos catégories",
+    "featured": "Sélection BELLA LUXE",
+    "newArrivals": "Nouveautés",
+    "bestSellers": "Meilleures ventes",
+    "trending": "Tendance du moment",
+    "testimonials": "Elles nous font confiance",
+    "newsletter": "Rejoignez le cercle BELLA LUXE"
+  },
+  "instagram": {
+    "title": "Suivez-nous sur Instagram",
+    "cta": "Voir notre Instagram"
+  },
+  "newsletter": {
+    "text": "Inscrivez-vous pour recevoir en avant-première nos nouvelles collections et offres exclusives.",
+    "placeholder": "Votre adresse e-mail",
+    "button": "S'inscrire",
+    "success": "Merci pour votre inscription !"
+  },
+  "promotions": {
+    "title": "Promotions",
+    "subtitle": "Profitez de nos offres exclusives à durée limitée.",
+    "activeCodesTitle": "Codes promo actifs",
+    "useAtCheckout": "à utiliser lors du paiement",
+    "empty": "Aucune promotion en cours pour le moment.",
+    "percentageOff": "{{value}}% de réduction",
+    "amountOff": "{{value}} MAD de réduction"
+  }
+}

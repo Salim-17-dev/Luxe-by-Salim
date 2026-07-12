@@ -1,0 +1,44 @@
+{
+  "title": "Boutique",
+  "searchPlaceholder": "Rechercher un produit...",
+  "filters": {
+    "title": "Filtres",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "price": "Prix",
+    "minPrice": "Prix min",
+    "maxPrice": "Prix max",
+    "color": "Couleur",
+    "availability": "Disponibilité",
+    "inStock": "En stock",
+    "lowStock": "Stock limité",
+    "outOfStock": "Rupture de stock",
+    "apply": "Appliquer",
+    "reset": "Réinitialiser",
+    "filterProducts": "Filtrer les produits"
+  },
+  "colors": {
+    "noir": "Noir",
+    "blanc": "Blanc",
+    "beige": "Beige",
+    "rose": "Rose",
+    "dore": "Doré",
+    "argent": "Argent"
+  },
+  "sort": {
+    "label": "Trier par",
+    "newest": "Nouveautés",
+    "priceAsc": "Prix croissant",
+    "priceDesc": "Prix décroissant",
+    "bestSelling": "Meilleures ventes",
+    "popularity": "Plus populaires"
+  },
+  "results": {
+    "count_one": "{{count}} produit trouvé",
+    "count_other": "{{count}} produits trouvés",
+    "empty": "Aucun produit ne correspond à votre recherche."
+  },
+  "outOfStock": "Rupture de stock",
+  "lowStock": "Stock limité",
+  "allProducts": "Tous nos produits"
+}

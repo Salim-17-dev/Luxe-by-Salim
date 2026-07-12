@@ -1,0 +1,42 @@
+{
+  "title": "إتمام الطلب",
+  "sections": {
+    "contact": "معلومات التوصيل"
+  },
+  "form": {
+    "fullName": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "city": "المدينة",
+    "address": "العنوان الكامل",
+    "notes": "ملاحظات حول الطلب (اختياري)",
+    "notesPlaceholder": "تعليمات خاصة للتوصيل..."
+  },
+  "validation": {
+    "required": "هذا الحقل إلزامي",
+    "phoneInvalid": "رقم الهاتف غير صالح"
+  },
+  "paymentMethod": "طريقة الدفع",
+  "cod": "الدفع عند الاستلام",
+  "codDesc": "ادفعي نقدًا عند استلام طلبك",
+  "online": "الدفع الإلكتروني",
+  "onlineComingSoon": "قريبًا: CMI، Visa، Mastercard، PayPal",
+  "comingSoon": "قريبًا",
+  "orderMethod": "كيف تريدين تأكيد طلبك؟",
+  "websiteOrder": "تأكيد الطلب عبر الموقع",
+  "websiteOrderDesc": "يتم تسجيل طلبك مباشرة في نظامنا.",
+  "whatsappOrder": "تأكيد الطلب عبر واتساب",
+  "whatsappOrderDesc": "ستنتقلين إلى واتساب لتأكيد طلبك.",
+  "orderSummary": "ملخص الطلب",
+  "subtotal": "المجموع الفرعي",
+  "shipping": "التوصيل",
+  "freeShipping": "مجاني",
+  "total": "المجموع الكلي",
+  "confirmOrder": "تأكيد الطلب",
+  "confirmOrderWhatsapp": "تأكيد عبر واتساب",
+  "submitting": "جارٍ الإرسال...",
+  "successTitle": "شكرًا لطلبك!",
+  "successText": "تم تسجيل طلبك رقم {{orderNumber}} بنجاح.",
+  "websiteOrderConfirmed": "سنتواصل معك قريبًا لتأكيد طلبك.",
+  "continueWhatsapp": "المتابعة عبر واتساب",
+  "errorGeneric": "تعذر تسجيل طلبك. يرجى المحاولة مرة أخرى."
+}

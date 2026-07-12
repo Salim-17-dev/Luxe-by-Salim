@@ -1,0 +1,43 @@
+{
+  "quantity": "Quantité",
+  "description": "Description",
+  "quickView": "Aperçu rapide",
+  "color": "Couleur",
+  "recentlyViewed": "Récemment consultés",
+  "related": "Vous aimerez aussi",
+  "completeLook": "Complétez votre look",
+  "whatsappInquiry": "Commander via WhatsApp",
+  "addedToCart": "Produit ajouté au panier",
+  "favoriteAdd": "Ajouter aux favoris",
+  "favoriteRemove": "Retirer des favoris",
+  "sku": "Référence",
+  "inStock": "En stock",
+  "outOfStock": "Rupture de stock",
+  "notFound": "Produit introuvable.",
+  "labels": {
+    "nouveau": "Nouveau",
+    "tendance": "Tendance",
+    "best_seller": "Best Seller",
+    "coup_de_coeur": "Coup de cœur",
+    "edition_limitee": "Édition limitée",
+    "idee_cadeau": "Idée Cadeau"
+  },
+  "delivery": {
+    "title": "Estimation de livraison",
+    "courier": {
+      "amana": "Amana",
+      "jibli": "Jibli",
+      "aramex": "Aramex",
+      "dhl": "DHL",
+      "other": "Autre transporteur"
+    },
+    "hoursRange": "{{min}}-{{max}}h",
+    "hoursExact": "{{hours}}h"
+  },
+  "lowStockWarning": "Il ne reste que {{count}} en stock !",
+  "trust": {
+    "secure": "Paiement sécurisé",
+    "delivery": "Livraison rapide",
+    "quality": "Qualité garantie"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "title": "المتجر",
+  "searchPlaceholder": "ابحثي عن منتج...",
+  "filters": {
+    "title": "الفلاتر",
+    "category": "الفئة",
+    "allCategories": "كل الفئات",
+    "price": "السعر",
+    "minPrice": "السعر الأدنى",
+    "maxPrice": "السعر الأقصى",
+    "color": "اللون",
+    "availability": "التوفر",
+    "inStock": "متوفر",
+    "lowStock": "كمية محدودة",
+    "outOfStock": "نفدت الكمية",
+    "apply": "تطبيق",
+    "reset": "إعادة تعيين",
+    "filterProducts": "تصفية المنتجات"
+  },
+  "colors": {
+    "noir": "أسود",
+    "blanc": "أبيض",
+    "beige": "بيج",
+    "rose": "وردي",
+    "dore": "ذهبي",
+    "argent": "فضي"
+  },
+  "sort": {
+    "label": "ترتيب حسب",
+    "newest": "الأحدث",
+    "priceAsc": "السعر تصاعديًا",
+    "priceDesc": "السعر تنازليًا",
+    "bestSelling": "الأكثر مبيعًا",
+    "popularity": "الأكثر شهرة"
+  },
+  "results": {
+    "count_zero": "لم يتم العثور على أي منتج",
+    "count_one": "تم العثور على منتج واحد",
+    "count_two": "تم العثور على منتجين",
+    "count_few": "تم العثور على {{count}} منتجات",
+    "count_many": "تم العثور على {{count}} منتجًا",
+    "count_other": "تم العثور على {{count}} منتج",
+    "empty": "لا يوجد منتج يطابق بحثك."
+  },
+  "outOfStock": "نفدت الكمية",
+  "lowStock": "كمية محدودة",
+  "allProducts": "جميع منتجاتنا"
+}

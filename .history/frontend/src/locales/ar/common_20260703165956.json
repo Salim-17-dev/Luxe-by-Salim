@@ -1,0 +1,60 @@
+{
+  "brand": "Bella Luxe",
+  "tagline": "الأناقة في كل لحظة",
+  "nav": {
+    "home": "الرئيسية",
+    "shop": "المتجر",
+    "newArrivals": "وصل حديثًا",
+    "promotions": "العروض",
+    "favorites": "المفضلة",
+    "cart": "السلة",
+    "contact": "اتصل بنا",
+    "about": "من نحن"
+  },
+  "categories": {
+    "bijoux": "المجوهرات",
+    "sacs": "الحقائب",
+    "lunettes": "النظارات",
+    "valises": "حقائب السفر الصغيرة",
+    "colliers": "قلادات",
+    "bracelets": "أساور",
+    "bagues": "خواتم",
+    "boucles": "أقراط",
+    "parures": "أطقم مجوهرات"
+  },
+  "actions": {
+    "addToCart": "أضف إلى السلة",
+    "buyNow": "اشترِ الآن",
+    "viewProduct": "عرض المنتج",
+    "seeAll": "عرض الكل",
+    "search": "بحث",
+    "close": "إغلاق",
+    "submit": "إرسال",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "loading": "جارٍ التحميل...",
+    "backToShop": "العودة إلى المتجر"
+  },
+  "footer": {
+    "about": "تقدم Bella Accessories مجوهرات وحقائب ونظارات وحقائب سفر أنيقة للمرأة المغربية العصرية.",
+    "quickLinks": "روابط سريعة",
+    "followUs": "تابعينا",
+    "newsletterTitle": "ابقَي على اطلاع",
+    "newsletterText": "احصلي على أحدث المنتجات والعروض الحصرية.",
+    "emailPlaceholder": "بريدك الإلكتروني",
+    "subscribe": "اشتراك",
+    "rights": "جميع الحقوق محفوظة."
+  },
+  "language": {
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "currency": "MAD",
+  "errors": {
+    "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "notFound": "الصفحة غير موجودة."
+  }
+}

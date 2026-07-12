@@ -1,0 +1,43 @@
+{
+  "quantity": "الكمية",
+  "description": "الوصف",
+  "quickView": "عرض سريع",
+  "color": "اللون",
+  "recentlyViewed": "شوهدت مؤخرًا",
+  "related": "قد يعجبك أيضًا",
+  "completeLook": "أكملي إطلالتك",
+  "whatsappInquiry": "اطلبي عبر واتساب",
+  "addedToCart": "تمت إضافة المنتج إلى السلة",
+  "favoriteAdd": "أضيفي إلى المفضلة",
+  "favoriteRemove": "إزالة من المفضلة",
+  "sku": "المرجع",
+  "inStock": "متوفر",
+  "outOfStock": "نفدت الكمية",
+  "notFound": "المنتج غير موجود.",
+  "labels": {
+    "nouveau": "جديد",
+    "tendance": "رائج",
+    "best_seller": "الأكثر مبيعاً",
+    "coup_de_coeur": "المفضل",
+    "edition_limitee": "إصدار محدود",
+    "idee_cadeau": "فكرة هدية"
+  },
+  "delivery": {
+    "title": "تقدير مدة التوصيل",
+    "courier": {
+      "amana": "أمانة",
+      "jibli": "جيبلي",
+      "aramex": "أرامكس",
+      "dhl": "دي إتش إل",
+      "other": "ناقل آخر"
+    },
+    "hoursRange": "{{min}}-{{max}} ساعة",
+    "hoursExact": "{{hours}} ساعة"
+  },
+  "lowStockWarning": "لم يتبق سوى {{count}} في المخزون!",
+  "trust": {
+    "secure": "دفع آمن",
+    "delivery": "توصيل سريع",
+    "quality": "جودة مضمونة"
+  }
+}

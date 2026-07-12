@@ -1,0 +1,26 @@
+{
+  "title": "سلة التسوق",
+  "empty": "سلتك فارغة.",
+  "viewCart": "عرض السلة",
+  "product": "المنتج",
+  "price": "السعر",
+  "quantity": "الكمية",
+  "total": "المجموع",
+  "remove": "إزالة",
+  "summary": {
+    "title": "ملخص الطلب",
+    "subtotal": "المجموع الفرعي",
+    "shipping": "التوصيل",
+    "freeShipping": "توصيل مجاني",
+    "freeShippingNotice": "أضيفي {{amount}} فقط للاستفادة من التوصيل المجاني!",
+    "discount": "الخصم",
+    "total": "المجموع الكلي",
+    "checkout": "إتمام الطلب"
+  },
+  "promo": {
+    "placeholder": "كود الخصم",
+    "apply": "تطبيق",
+    "applied": "تم تطبيق كود الخصم",
+    "invalid": "كود الخصم غير صالح أو منتهي الصلاحية"
+  }
+}

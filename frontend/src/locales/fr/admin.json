@@ -1,0 +1,183 @@
+{
+  "login": {
+    "title": "Connexion administrateur",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "error": "Identifiants incorrects."
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "products": "Produits",
+    "categories": "Catégories",
+    "orders": "Commandes",
+    "promotions": "Promotions",
+    "banners": "Bannières",
+    "customers": "Clients",
+    "messages": "Messages",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "viewSite": "Voir le site",
+    "darkMode": "Mode sombre",
+    "lightMode": "Mode clair"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "totalOrders": "Commandes totales",
+    "revenue": "Chiffre d'affaires",
+    "productsCount": "Produits",
+    "lowStock": "Stock faible",
+    "bestSellers": "Meilleures ventes",
+    "recentOrders": "Commandes récentes",
+    "viewAllOrders": "Voir toutes les commandes",
+    "viewAll": "Voir tout",
+    "orderMethods": "Méthodes de commande",
+    "websiteOrders": "Via le site",
+    "whatsappOrders": "Via WhatsApp",
+    "paymentMethods": "Méthodes de paiement",
+    "codOrders": "Paiement à la livraison",
+    "onlineOrders": "Paiement en ligne"
+  },
+  "quickActions": {
+    "addProduct": "+ Nouveau produit",
+    "addCategory": "+ Catégorie",
+    "createPromo": "+ Promotion",
+    "manageBanners": "Bannières",
+    "settings": "Paramètres"
+  },
+  "products": {
+    "title": "Produits",
+    "new": "Nouveau produit",
+    "edit": "Modifier le produit",
+    "nameFr": "Nom (Français)",
+    "nameAr": "Nom (Arabe)",
+    "descriptionFr": "Description (Français)",
+    "descriptionAr": "Description (Arabe)",
+    "category": "Catégorie",
+    "price": "Prix (MAD)",
+    "comparePrice": "Prix barré (MAD)",
+    "stock": "Stock",
+    "lowStockThreshold": "Seuil de stock faible",
+    "sku": "Référence (SKU)",
+    "color": "Couleur",
+    "featured": "Produit mis en avant",
+    "active": "Actif",
+    "images": "Images du produit",
+    "uploadImages": "Ajouter des images",
+    "deleteConfirm": "Supprimer ce produit définitivement ?",
+    "saved": "Produit enregistré avec succès.",
+    "search": "Rechercher un produit...",
+    "items": "produits"
+  },
+  "categories": {
+    "title": "Catégories",
+    "new": "Nouvelle catégorie",
+    "nameFr": "Nom (Français)",
+    "nameAr": "Nom (Arabe)",
+    "parent": "Catégorie parente",
+    "none": "Aucune (catégorie principale)"
+  },
+  "orders": {
+    "title": "Commandes",
+    "orderNumber": "N° commande",
+    "customer": "Client",
+    "date": "Date",
+    "status": "Statut",
+    "total": "Total",
+    "viewDetail": "Voir la commande",
+    "phone": "Téléphone",
+    "city": "Ville",
+    "address": "Adresse",
+    "notes": "Notes",
+    "product": "Produit",
+    "quantity": "Qté",
+    "subtotal": "Sous-total",
+    "shipping": "Livraison",
+    "discount": "Remise",
+    "search": "Rechercher une commande...",
+    "allStatuses": "Tous les statuts",
+    "paymentMethod": "Mode de paiement",
+    "orderMethod": "Méthode de commande",
+    "paymentValues": {
+      "cod": "Paiement à la livraison",
+      "online": "Paiement en ligne"
+    },
+    "orderMethodValues": {
+      "website": "Via le site",
+      "whatsapp": "Via WhatsApp"
+    },
+    "statusValues": {
+      "en_attente": "En attente",
+      "confirmee": "Confirmée",
+      "expediee": "Expédiée",
+      "livree": "Livrée",
+      "annulee": "Annulée"
+    },
+    "new": "Nouvelle commande",
+    "createManual": "Créer une commande manuelle",
+    "createManualDesc": "Enregistrez une commande qu'un client a passée directement par message WhatsApp.",
+    "selectProduct": "Sélectionner un produit",
+    "addItem": "Ajouter un produit",
+    "removeItem": "Retirer",
+    "noItems": "Aucun produit ajouté",
+    "createOrder": "Créer la commande",
+    "creating": "Création en cours...",
+    "orderCreated": "Commande n°{{orderNumber}} créée avec succès.",
+    "backToOrders": "Retour aux commandes"
+  },
+  "promotions": {
+    "title": "Codes promo",
+    "new": "Nouveau code",
+    "code": "Code",
+    "type": "Type",
+    "percentage": "Pourcentage",
+    "fixed": "Montant fixe",
+    "value": "Valeur",
+    "minOrder": "Montant minimum de commande",
+    "expiresAt": "Date d'expiration",
+    "usageLimit": "Limite d'utilisation",
+    "timesUsed": "Utilisations"
+  },
+  "banners": {
+    "title": "Bannières promotionnelles",
+    "new": "Nouvelle bannière",
+    "titleFr": "Titre (Français)",
+    "titleAr": "Titre (Arabe)",
+    "subtitleFr": "Sous-titre (Français)",
+    "subtitleAr": "Sous-titre (Arabe)",
+    "image": "Image",
+    "link": "Lien (optionnel)",
+    "order": "Ordre d'affichage"
+  },
+  "customers": {
+    "title": "Clients",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "ordersCount": "Nombre de commandes",
+    "totalSpent": "Total dépensé",
+    "lastOrder": "Dernière commande"
+  },
+  "messages": {
+    "title": "Messages de contact",
+    "from": "De",
+    "subject": "Sujet",
+    "date": "Date",
+    "markRead": "Marquer comme lu"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "shipping": "Livraison",
+    "flatRate": "Frais de livraison (MAD)",
+    "freeThreshold": "Seuil de livraison gratuite (MAD)",
+    "social": "Réseaux sociaux",
+    "whatsapp": "Numéro WhatsApp",
+    "instagram": "Lien Instagram",
+    "facebook": "Lien Facebook",
+    "tiktok": "Lien TikTok"
+  },
+  "common": {
+    "actions": "Actions",
+    "noResults": "Aucun résultat.",
+    "confirmDelete": "Confirmer la suppression ?"
+  }
+}

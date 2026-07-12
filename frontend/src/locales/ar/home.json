@@ -1,0 +1,35 @@
+{
+  "hero": {
+    "title": "الأناقة في كل لحظة",
+    "subtitle": "اكتشفي مجموعتنا من المجوهرات والحقائب والنظارات وحقائب السفر المصممة للمرأة المغربية العصرية.",
+    "cta": "اكتشفي المجموعة"
+  },
+  "sections": {
+    "categories": "تصنيفاتنا",
+    "featured": "اختيارات BELLA LUXE",
+    "newArrivals": "وصل حديثًا",
+    "bestSellers": "الأكثر مبيعًا",
+    "trending": "رائج الآن",
+    "testimonials": "يثقن بنا",
+    "newsletter": "انضمي إلى دائرة BELLA LUXE"
+  },
+  "instagram": {
+    "title": "تابعونا على إنستغرام",
+    "cta": "زيارة حسابنا"
+  },
+  "newsletter": {
+    "text": "اشتركي لتصلك أحدث مجموعاتنا وعروضنا الحصرية أولاً بأول.",
+    "placeholder": "بريدك الإلكتروني",
+    "button": "اشتراك",
+    "success": "شكرًا لاشتراكك!"
+  },
+  "promotions": {
+    "title": "العروض",
+    "subtitle": "استفيدي من عروضنا الحصرية لفترة محدودة.",
+    "activeCodesTitle": "أكواد الخصم النشطة",
+    "useAtCheckout": "استخدميه عند الدفع",
+    "empty": "لا توجد عروض حاليًا.",
+    "percentageOff": "خصم {{value}}%",
+    "amountOff": "خصم {{value}} MAD"
+  }
+}

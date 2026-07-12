@@ -1,0 +1,244 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import Input from "../../components/ui/Input";
+import Textarea from "../../components/ui/Textarea";
+import Select from "../../components/ui/Select";
+import Button from "../../components/ui/Button";
+import ImageUploader from "../../components/admin/ImageUploader";
+import { PRODUCT_COLORS } from "../../lib/constants";
+import { fetchAdminCategories } from "../../services/supabase/admin/adminCategories";
+import {
+  fetchAdminProduct,
+  createProduct,
+  updateProduct,
+  uploadProductImages,
+  deleteProductImage,
+} from "../../services/supabase/admin/adminProducts";
+
+const initialForm = {
+  category_id: "",
+  name: { fr: "", ar: "" },
+  description: { fr: "", ar: "" },
+  price: "",
+  compare_at_price: "",
+  stock_quantity: "0",
+  low_stock_threshold: "5",
+  is_featured: false,
+  is_active: true,
+  sku: "",
+  color: "",
+};
+
+export default function AdminProductForm() {
+  const { t } = useTranslation(["admin", "common"]);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = Boolean(id);
+  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState(initialForm);
+  const [images, setImages] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    fetchAdminCategories().then((res) => setCategories(res.data));
+  }, []);
+
+  useEffect(() => {
+    if (!isEditing) return;
+    fetchAdminProduct(id).then((product) => {
+      setForm({
+        category_id: product.category_id,
+        name: product.name,
+        description: product.description || { fr: "", ar: "" },
+        price: product.price,
+        compare_at_price: product.compare_at_price ?? "",
+        stock_quantity: product.stock_quantity,
+        low_stock_threshold: product.low_stock_threshold,
+        is_featured: product.is_featured,
+        is_active: product.is_active,
+        sku: product.sku || "",
+        color: product.color || "",
+      });
+      setImages(product.images);
+    });
+  }, [id, isEditing]);
+
+  function updateField(field, value) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function updateTranslatable(field, locale, value) {
+    setForm((f) => ({ ...f, [field]: { ...f[field], [locale]: value } }));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setIsSaving(true);
+
+    const payload = {
+      ...form,
+      compare_at_price: form.compare_at_price || null,
+      color: form.color || null,
+    };
+
+    try {
+      if (isEditing) {
+        await updateProduct(id, payload);
+      } else {
+        const created = await createProduct(payload);
+        navigate(`/admin/produits/${created.id}/modifier`, { replace: true });
+        return;
+      }
+      navigate("/admin/produits");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleUploadImages(files) {
+    const updatedImages = await uploadProductImages(id, files);
+    setImages(updatedImages.data);
+  }
+
+  async function handleDeleteImage(imageId) {
+    await deleteProductImage(id, imageId);
+    setImages((imgs) => imgs.filter((img) => img.id !== imageId));
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1 className="mb-6 font-display text-2xl font-semibold text-ink dark:text-gray-100">
+        {isEditing ? t("products.edit") : t("products.new")}
+      </h1>
+
+      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={t("products.nameFr")}
+            required
+            value={form.name.fr}
+            onChange={(e) => updateTranslatable("name", "fr", e.target.value)}
+          />
+          <Input
+            label={t("products.nameAr")}
+            required
+            dir="rtl"
+            value={form.name.ar}
+            onChange={(e) => updateTranslatable("name", "ar", e.target.value)}
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Textarea
+            label={t("products.descriptionFr")}
+            rows={4}
+            value={form.description.fr}
+            onChange={(e) => updateTranslatable("description", "fr", e.target.value)}
+          />
+          <Textarea
+            label={t("products.descriptionAr")}
+            rows={4}
+            dir="rtl"
+            value={form.description.ar}
+            onChange={(e) => updateTranslatable("description", "ar", e.target.value)}
+          />
+        </div>
+
+        <Select
+          label={t("products.category")}
+          required
+          value={form.category_id}
+          onChange={(e) => updateField("category_id", e.target.value)}
+        >
+          <option value="" disabled>
+            —
+          </option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.parent_id ? `— ${cat.name.fr}` : cat.name.fr}
+            </option>
+          ))}
+        </Select>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Input
+            label={t("products.price")}
+            type="number"
+            step="0.01"
+            min="0"
+            required
+            value={form.price}
+            onChange={(e) => updateField("price", e.target.value)}
+          />
+          <Input
+            label={t("products.comparePrice")}
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.compare_at_price}
+            onChange={(e) => updateField("compare_at_price", e.target.value)}
+          />
+          <Input label={t("products.sku")} value={form.sku} onChange={(e) => updateField("sku", e.target.value)} />
+        </div>
+
+        <Select label={t("products.color")} value={form.color} onChange={(e) => updateField("color", e.target.value)}>
+          <option value="">—</option>
+          {Object.keys(PRODUCT_COLORS).map((key) => (
+            <option key={key} value={key}>
+              {t(`shop:colors.${key}`)}
+            </option>
+          ))}
+        </Select>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={t("products.stock")}
+            type="number"
+            min="0"
+            required
+            value={form.stock_quantity}
+            onChange={(e) => updateField("stock_quantity", e.target.value)}
+          />
+          <Input
+            label={t("products.lowStockThreshold")}
+            type="number"
+            min="0"
+            value={form.low_stock_threshold}
+            onChange={(e) => updateField("low_stock_threshold", e.target.value)}
+          />
+        </div>
+
+        <div className="flex gap-6">
+          <label className="flex items-center gap-2 text-sm text-ink dark:text-gray-200">
+            <input
+              type="checkbox"
+              checked={form.is_featured}
+              onChange={(e) => updateField("is_featured", e.target.checked)}
+            />
+            {t("products.featured")}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink dark:text-gray-200">
+            <input
+              type="checkbox"
+              checked={form.is_active}
+              onChange={(e) => updateField("is_active", e.target.checked)}
+            />
+            {t("products.active")}
+          </label>
+        </div>
+
+        {isEditing && (
+          <div>
+            <p className="mb-2 text-sm font-medium text-ink dark:text-gray-200">{t("products.images")}</p>
+            <ImageUploader images={images} onUpload={handleUploadImages} onDelete={handleDeleteImage} />
+          </div>
+        )}
+
+        <Button type="submit" size="lg" isLoading={isSaving}>
+          {t("common:actions.save")}
+        </Button>
+      </form>
+    </div>
+  );
+}

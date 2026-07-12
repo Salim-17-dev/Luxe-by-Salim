@@ -1,0 +1,60 @@
+{
+  "brand": "Bella L",
+  "tagline": "L'élégance à chaque instant",
+  "nav": {
+    "home": "Accueil",
+    "shop": "Boutique",
+    "newArrivals": "Nouveautés",
+    "promotions": "Promotions",
+    "favorites": "Favoris",
+    "cart": "Panier",
+    "contact": "Contact",
+    "about": "À propos"
+  },
+  "categories": {
+    "bijoux": "Bijoux",
+    "sacs": "Sacs",
+    "lunettes": "Lunettes",
+    "valises": "Valises Cabine",
+    "colliers": "Colliers",
+    "bracelets": "Bracelets",
+    "bagues": "Bagues",
+    "boucles": "Boucles d'oreilles",
+    "parures": "Parures"
+  },
+  "actions": {
+    "addToCart": "Ajouter au panier",
+    "buyNow": "Acheter maintenant",
+    "viewProduct": "Voir le produit",
+    "seeAll": "Voir tout",
+    "search": "Rechercher",
+    "close": "Fermer",
+    "submit": "Envoyer",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "backToShop": "Retour à la boutique"
+  },
+  "footer": {
+    "about": "Bella L propose des bijoux, sacs, lunettes et valises cabine élégants pour la femme marocaine moderne.",
+    "quickLinks": "Liens rapides",
+    "followUs": "Suivez-nous",
+    "newsletterTitle": "Restez informée",
+    "newsletterText": "Recevez nos nouveautés et offres exclusives.",
+    "emailPlaceholder": "Votre adresse e-mail",
+    "subscribe": "S'inscrire",
+    "rights": "Tous droits réservés."
+  },
+  "language": {
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "currency": "MAD",
+  "errors": {
+    "generic": "Une erreur est survenue. Veuillez réessayer.",
+    "notFound": "Page introuvable."
+  }
+}

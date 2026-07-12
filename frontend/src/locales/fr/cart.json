@@ -1,0 +1,26 @@
+{
+  "title": "Mon Panier",
+  "empty": "Votre panier est vide.",
+  "viewCart": "Voir le panier",
+  "product": "Produit",
+  "price": "Prix",
+  "quantity": "Quantité",
+  "total": "Total",
+  "remove": "Retirer",
+  "summary": {
+    "title": "Résumé de la commande",
+    "subtotal": "Sous-total",
+    "shipping": "Livraison",
+    "freeShipping": "Livraison gratuite",
+    "freeShippingNotice": "Plus que {{amount}} pour la livraison gratuite !",
+    "discount": "Remise",
+    "total": "Total",
+    "checkout": "Passer la commande"
+  },
+  "promo": {
+    "placeholder": "Code promo",
+    "apply": "Appliquer",
+    "applied": "Code promo appliqué",
+    "invalid": "Code promo invalide ou expiré"
+  }
+}

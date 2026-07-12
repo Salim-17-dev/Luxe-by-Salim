@@ -1,0 +1,183 @@
+{
+  "login": {
+    "title": "تسجيل دخول المسؤول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "error": "بيانات الدخول غير صحيحة."
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "products": "المنتجات",
+    "categories": "الفئات",
+    "orders": "الطلبات",
+    "promotions": "العروض",
+    "banners": "اللافتات",
+    "customers": "العملاء",
+    "messages": "الرسائل",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج",
+    "viewSite": "عرض الموقع",
+    "darkMode": "الوضع الداكن",
+    "lightMode": "الوضع الفاتح"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "totalOrders": "إجمالي الطلبات",
+    "revenue": "الإيرادات",
+    "productsCount": "المنتجات",
+    "lowStock": "مخزون منخفض",
+    "bestSellers": "الأكثر مبيعًا",
+    "recentOrders": "الطلبات الأخيرة",
+    "viewAllOrders": "عرض كل الطلبات",
+    "viewAll": "عرض الكل",
+    "orderMethods": "طرق الطلب",
+    "websiteOrders": "عبر الموقع",
+    "whatsappOrders": "عبر واتساب",
+    "paymentMethods": "طرق الدفع",
+    "codOrders": "الدفع عند الاستلام",
+    "onlineOrders": "الدفع الإلكتروني"
+  },
+  "quickActions": {
+    "addProduct": "+ منتج جديد",
+    "addCategory": "+ فئة",
+    "createPromo": "+ عرض",
+    "manageBanners": "اللافتات",
+    "settings": "الإعدادات"
+  },
+  "products": {
+    "title": "المنتجات",
+    "new": "منتج جديد",
+    "edit": "تعديل المنتج",
+    "nameFr": "الاسم (فرنسي)",
+    "nameAr": "الاسم (عربي)",
+    "descriptionFr": "الوصف (فرنسي)",
+    "descriptionAr": "الوصف (عربي)",
+    "category": "الفئة",
+    "price": "السعر (درهم)",
+    "comparePrice": "السعر قبل الخصم (درهم)",
+    "stock": "المخزون",
+    "lowStockThreshold": "حد المخزون المنخفض",
+    "sku": "المرجع (SKU)",
+    "color": "اللون",
+    "featured": "منتج مميز",
+    "active": "مفعّل",
+    "images": "صور المنتج",
+    "uploadImages": "إضافة صور",
+    "deleteConfirm": "هل تريدين حذف هذا المنتج نهائيًا؟",
+    "saved": "تم حفظ المنتج بنجاح.",
+    "search": "ابحث عن منتج...",
+    "items": "منتجات"
+  },
+  "categories": {
+    "title": "الفئات",
+    "new": "فئة جديدة",
+    "nameFr": "الاسم (فرنسي)",
+    "nameAr": "الاسم (عربي)",
+    "parent": "الفئة الأم",
+    "none": "بدون (فئة رئيسية)"
+  },
+  "orders": {
+    "title": "الطلبات",
+    "orderNumber": "رقم الطلب",
+    "customer": "العميل",
+    "date": "التاريخ",
+    "status": "الحالة",
+    "total": "المجموع",
+    "viewDetail": "عرض الطلب",
+    "phone": "الهاتف",
+    "city": "المدينة",
+    "address": "العنوان",
+    "notes": "ملاحظات",
+    "product": "المنتج",
+    "quantity": "الكمية",
+    "subtotal": "المجموع الفرعي",
+    "shipping": "التوصيل",
+    "discount": "الخصم",
+    "search": "ابحث عن طلب...",
+    "allStatuses": "كل الحالات",
+    "paymentMethod": "طريقة الدفع",
+    "orderMethod": "طريقة الطلب",
+    "paymentValues": {
+      "cod": "الدفع عند الاستلام",
+      "online": "الدفع الإلكتروني"
+    },
+    "orderMethodValues": {
+      "website": "عبر الموقع",
+      "whatsapp": "عبر واتساب"
+    },
+    "statusValues": {
+      "en_attente": "قيد الانتظار",
+      "confirmee": "مؤكدة",
+      "expediee": "تم الشحن",
+      "livree": "تم التسليم",
+      "annulee": "ملغاة"
+    },
+    "new": "طلب جديد",
+    "createManual": "إنشاء طلب يدوي",
+    "createManualDesc": "سجّلي طلبًا أرسله عميل مباشرة عبر رسالة واتساب.",
+    "selectProduct": "اختيار منتج",
+    "addItem": "إضافة منتج",
+    "removeItem": "إزالة",
+    "noItems": "لم تتم إضافة أي منتج",
+    "createOrder": "إنشاء الطلب",
+    "creating": "جارٍ الإنشاء...",
+    "orderCreated": "تم إنشاء الطلب رقم {{orderNumber}} بنجاح.",
+    "backToOrders": "العودة إلى الطلبات"
+  },
+  "promotions": {
+    "title": "أكواد الخصم",
+    "new": "كود جديد",
+    "code": "الكود",
+    "type": "النوع",
+    "percentage": "نسبة مئوية",
+    "fixed": "مبلغ ثابت",
+    "value": "القيمة",
+    "minOrder": "الحد الأدنى لمبلغ الطلب",
+    "expiresAt": "تاريخ الانتهاء",
+    "usageLimit": "حد الاستخدام",
+    "timesUsed": "عدد الاستخدامات"
+  },
+  "banners": {
+    "title": "اللافتات الترويجية",
+    "new": "لافتة جديدة",
+    "titleFr": "العنوان (فرنسي)",
+    "titleAr": "العنوان (عربي)",
+    "subtitleFr": "العنوان الفرعي (فرنسي)",
+    "subtitleAr": "العنوان الفرعي (عربي)",
+    "image": "الصورة",
+    "link": "الرابط (اختياري)",
+    "order": "ترتيب العرض"
+  },
+  "customers": {
+    "title": "العملاء",
+    "name": "الاسم",
+    "phone": "الهاتف",
+    "ordersCount": "عدد الطلبات",
+    "totalSpent": "إجمالي الإنفاق",
+    "lastOrder": "آخر طلب"
+  },
+  "messages": {
+    "title": "رسائل التواصل",
+    "from": "من",
+    "subject": "الموضوع",
+    "date": "التاريخ",
+    "markRead": "وضع علامة مقروء"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "shipping": "التوصيل",
+    "flatRate": "رسوم التوصيل (درهم)",
+    "freeThreshold": "حد التوصيل المجاني (درهم)",
+    "social": "شبكات التواصل",
+    "whatsapp": "رقم واتساب",
+    "instagram": "رابط انستغرام",
+    "facebook": "رابط فيسبوك",
+    "tiktok": "رابط تيك توك"
+  },
+  "common": {
+    "actions": "إجراءات",
+    "noResults": "لا توجد نتائج.",
+    "confirmDelete": "تأكيد الحذف؟"
+  }
+}
