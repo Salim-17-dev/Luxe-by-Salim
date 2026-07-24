@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoBanners } from "./demoData";
 
 function resolveText(val) {
   if (!val) return "";
@@ -14,9 +15,9 @@ export async function fetchBanners() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("[fetchBanners] error:", error.message);
-    return { data: [] };
+    if (error || !data || data.length === 0) {
+      console.info("[fetchBanners] falling back to demo data:", error?.message || "No banners");
+    return { data: demoBanners.map((b) => ({ ...b, title: b.title, subtitle: b.subtitle, image_url: b.image_url, display_order: 0 })) };
   }
 
   const mapped = (data || []).map((b) => ({

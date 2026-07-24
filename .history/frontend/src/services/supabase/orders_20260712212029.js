@@ -1,0 +1,220 @@
+import { supabase } from "../../lib/supabaseClient";
+
+function validationError(errors) {
+  return { response: { status: 422, data: { errors } } };
+}
+
+function generateOrderNumber() {
+  return `BL-${Date.now().toString(36).toUpperCase()}`;
+}
+
+async function fetchShippingFee(subtotal) {
+  try {
+    const { data, error } = await supabase
+      .from("settings")
+      .select("*");
+    if (error) throw error;
+
+    const settings = {};
+    (data || []).forEach((row) => {
+      const k = row.key || row.name;
+      if (k) settings[k] = row.value || row.val;
+    });
+
+    const flatRate = Number(settings.flat_shipping_rate || 30);
+    const freeThreshold = Number(settings.free_shipping_threshold || 500);
+    return freeThreshold > 0 && subtotal >= freeThreshold ? 0 : flatRate;
+  } catch {
+    // Default shipping fee if settings not available
+    return subtotal >= 500 ? 0 : 30;
+  }
+}
+
+async function validatePromoCode(code, subtotal) {
+  if (!code) return { promo: null, discountAmount: 0 };
+
+  const { data, error } = await supabase
+    .from("promo_codes")
+    .select("*")
+    .eq("is_active", true)
+    .ilike("code", code)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("[validatePromoCode] promo code lookup failed:", error.message);
+    return { promo: null, discountAmount: 0 };
+  }
+
+  if (!data) {
+    throw validationError({ code: ["Code promo invalide ou expiré."] });
+  }
+
+  const now = new Date();
+  if (data.expires_at && new Date(data.expires_at) < now) {
+    throw validationError({ code: ["Code promo invalide ou expiré."] });
+  }
+
+  const timesUsed = Number(data.used_count ?? data.times_used ?? 0);
+  const usageLimit = data.usage_limit != null ? Number(data.usage_limit) : null;
+  if (usageLimit !== null && timesUsed >= usageLimit) {
+    throw validationError({ code: ["Code promo invalide ou expiré."] });
+  }
+
+  const discountType = data.discount_type || data.type || "percentage";
+  const discountValue = Number(data.discount_value ?? data.value ?? 0);
+  const minAmount = Number(data.min_order_amount ?? data.min_amount ?? 0);
+
+  if (minAmount > 0 && subtotal < minAmount) {
+    throw validationError({ code: [`Le montant minimum d'achat est de ${minAmount} DH.`] });
+  }
+
+  const rawDiscount =
+    discountType === "percentage"
+      ? subtotal * (discountValue / 100)
+      : discountValue;
+
+  return {
+    promo: data,
+    discountAmount: Math.min(Math.round(rawDiscount * 100) / 100, subtotal),
+  };
+}
+
+export async function createOrderRecord(payload) {
+  const items = Array.isArray(payload?.items) ? payload.items : [];
+  if (items.length === 0) {
+    throw validationError({ items: ["Aucun article dans la commande."] });
+  }
+
+  const productIds = items.map((item) => item.product_id);
+
+  const dbIds = productIds
+    .map((id) => String(id))
+    .filter((id) => /^\d+$/.test(id))
+    .map(Number);
+
+  let products = [];
+  if (dbIds.length > 0) {
+    const { data: productsData, error: productsError } = await supabase
+      .from("products")
+      .select("id, name, price, stock, stock_quantity, is_active, slug, sku")
+      .in("id", dbIds);
+    if (productsError) throw productsError;
+    products = productsData || [];
+  }
+
+  const productsById = new Map();
+  (products || []).forEach((p) => {
+    productsById.set(String(p.id), p);
+    if (p.slug) productsById.set(String(p.slug), p);
+    if (p.sku) productsById.set(String(p.sku), p);
+  });
+  const orderItems = items.map((item) => {
+    const product = productsById.get(String(item.product_id)) || productsById.get(item.product_id);
+    const quantity = Number(item.quantity || 0);
+
+    if (!product || product.is_active === false) {
+      throw validationError({ items: ["Certains produits ne sont plus disponibles."] });
+    }
+
+    const currentStock = Number(product.stock_quantity ?? product.stock ?? 0);
+    if (quantity <= 0 || currentStock < quantity) {
+      throw validationError({ items: ["Stock insuffisant pour certains articles."] });
+    }
+
+    const unitPrice = Number(product.price || 0);
+    return {
+      product,
+      quantity,
+      unit_price: unitPrice,
+      line_total: Math.round(unitPrice * quantity * 100) / 100,
+    };
+  });
+
+  const subtotal = Math.round(orderItems.reduce((s, i) => s + i.line_total, 0) * 100) / 100;
+  const { promo, discountAmount } = await validatePromoCode(payload.promo_code, subtotal);
+  const shippingFee = await fetchShippingFee(subtotal - discountAmount);
+  const total = Math.round((subtotal - discountAmount + shippingFee) * 100) / 100;
+
+  const resolveName = (n) => {
+    if (!n) return "Produit";
+    if (typeof n === "string") return n;
+    if (typeof n === "object") return n.fr || n.ar || Object.values(n)[0] || "Produit";
+    return String(n);
+  };
+
+  const { data: orderData, error: orderError } = await supabase
+    .from("orders")
+    .insert([{
+      order_number: generateOrderNumber(),
+      customer_name: payload.customer_name,
+      customer_phone: payload.customer_phone,
+      customer_city: payload.customer_city,
+      customer_address: payload.customer_address,
+      notes: payload.notes || null,
+      subtotal,
+      shipping: shippingFee,
+      shipping_fee: shippingFee,
+      discount: discountAmount,
+      discount_amount: discountAmount,
+      total,
+      payment_method: payload.payment_method || "cod",
+      payment_status: payload.payment_status || "pending",
+      order_method: payload.order_method || "website",
+      status: payload.status || "en_attente",
+      promo_code: payload.promo_code || null,
+      locale: payload.locale || "fr",
+    }])
+    .select()
+    .single();
+
+  if (orderError) throw orderError;
+
+  const inserts = orderItems.map((item) => ({
+    order_id: orderData.id,
+    product_id: item.product.id,
+    product_name: resolveName(item.product.name),
+    unit_price: item.unit_price,
+    quantity: item.quantity,
+    total_price: item.line_total,
+    line_total: item.line_total,
+  }));
+
+  const { data: itemsData, error: itemsError } = await supabase
+    .from("order_items")
+    .insert(inserts)
+    .select();
+
+  if (itemsError) throw itemsError;
+
+  for (const item of orderItems) {
+    const currentStock = Number(item.product.stock_quantity ?? item.product.stock ?? 0);
+    const nextStock = Math.max(0, currentStock - item.quantity);
+    await supabase
+      .from("products")
+      .update({ stock: nextStock, stock_quantity: nextStock })
+      .eq("id", item.product.id);
+  }
+
+  if (promo) {
+    const currentUsed = Number(promo.used_count ?? promo.times_used ?? 0);
+    await supabase
+      .from("promo_codes")
+      .update({ used_count: currentUsed + 1 })
+      .eq("id", promo.id);
+  }
+
+  return {
+    ...orderData,
+    shipping_fee: orderData.shipping_fee ?? orderData.shipping ?? shippingFee,
+    discount_amount: orderData.discount_amount ?? orderData.discount ?? discountAmount,
+    items: (itemsData || []).map((item) => ({
+      ...item,
+      line_total: item.line_total ?? item.total_price,
+    })),
+    simulated: false,
+  };
+}
+
+export async function createOrder(payload) {
+  return createOrderRecord(payload);
+}

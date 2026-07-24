@@ -5,9 +5,11 @@ export async function fetchAdminContactMessages() {
     .from("contact_messages")
     .select("*")
     .order("created_at", { ascending: false });
-
-  if (error) throw error;
-  return data;
+  if (error) {
+    console.warn("[fetchAdminContactMessages] error:", error.message);
+    return [];
+  }
+  return data || [];
 }
 
 export async function markContactMessageRead(id) {

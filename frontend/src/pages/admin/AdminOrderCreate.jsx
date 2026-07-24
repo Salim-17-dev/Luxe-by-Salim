@@ -8,11 +8,12 @@ import { formatCurrency } from "../../lib/formatCurrency";
 import { fetchAdminProducts } from "../../services/supabase/admin/adminProducts";
 import { createAdminOrder } from "../../services/supabase/admin/adminOrders";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { getProductName } from "../../lib/localizationHelpers";
 
 const initialForm = { customer_name: "", customer_phone: "", customer_city: "", customer_address: "", notes: "" };
 
 export default function AdminOrderCreate() {
-  const { t } = useTranslation("admin");
+  const { t, i18n } = useTranslation("admin");
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [orderMethod, setOrderMethod] = useState("whatsapp");
@@ -49,7 +50,7 @@ export default function AdminOrderCreate() {
       if (existing) {
         return prev.map((it) => (it.product_id === product.id ? { ...it, quantity: it.quantity + 1 } : it));
       }
-      return [...prev, { product_id: product.id, name: product.name?.fr || product.name, price: product.price, quantity: 1 }];
+      return [...prev, { product_id: product.id, name: getProductName(product, i18n.language), price: product.price, quantity: 1 }];
     });
     setProductSearch("");
     setSearchResults([]);
@@ -142,7 +143,7 @@ export default function AdminOrderCreate() {
                       onClick={() => addItem(product)}
                       className="flex w-full items-center justify-between px-4 py-2.5 text-start text-sm hover:bg-gray-light dark:hover:bg-white/5 dark:text-white"
                     >
-                      <span>{product.name?.fr || product.name}</span>
+                      <span>{getProductName(product, i18n.language)}</span>
                       <span className="text-muted">{formatCurrency(product.price)}</span>
                     </button>
                   ))}

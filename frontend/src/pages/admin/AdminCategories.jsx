@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import Button from "../../components/ui/Button";
+import Modal from "../../components/ui/Modal";
+import AdminStateCard from "../../components/admin/AdminStateCard";
+import { useToastStore } from "../../components/ui/Toast";
 import {
   fetchAdminCategories,
   createCategory,
@@ -12,21 +15,82 @@ import {
 
 const initialForm = { name: { fr: "", ar: "" }, parent_id: "" };
 
+/**
+ * Safely parse a multilingual name field that can be:
+ * - A JSON string: '{"fr":"Bracelets","ar":"أساور"}'
+ * - A JS object: {fr: "Bracelets", ar: "أساور"}
+ * - A plain string: "Bracelets"
+ * Returns {fr: string, ar: string}
+ */
+function parseMultilingualName(value) {
+  if (!value) return { fr: "", ar: "" };
+
+  // If it's a string, try to parse it as JSON first
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return { fr: "", ar: "" };
+
+    // Try to parse as JSON
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object") {
+        return {
+          fr: typeof parsed.fr === "string" ? parsed.fr : "",
+          ar: typeof parsed.ar === "string" ? parsed.ar : "",
+        };
+      }
+    } catch {
+      // If JSON parsing fails, treat the string as French name
+      return { fr: trimmed, ar: "" };
+    }
+  }
+
+  // If it's already an object, extract fr and ar
+  if (typeof value === "object") {
+    return {
+      fr: typeof value.fr === "string" ? value.fr : "",
+      ar: typeof value.ar === "string" ? value.ar : "",
+    };
+  }
+
+  // Fallback: convert to string and treat as French
+  return { fr: String(value), ar: "" };
+}
+
+function getCategoryNameParts(category) {
+  return parseMultilingualName(category?.name);
+}
+
 export default function AdminCategories() {
   const { t } = useTranslation(["admin", "common"]);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const showToast = useToastStore((s) => s.showToast);
 
-  async function load() {
-    const res = await fetchAdminCategories();
-    setCategories(res.data);
-  }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAdminCategories();
+      setCategories(res.data || []);
+    } catch (err) {
+      setError(err.message || t("common.error"));
+      setCategories([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   function startEdit(category) {
     setEditingId(category.id);
@@ -40,26 +104,57 @@ export default function AdminCategories() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const nameFr = String(form.name.fr || "").trim();
+    const nameAr = String(form.name.ar || "").trim();
+    if (!nameFr || !nameAr) {
+      showToast(t("categories.validation"));
+      return;
+    }
+    const duplicate = categories.some((cat) => cat.name?.fr?.toLowerCase() === nameFr.toLowerCase() && cat.id !== editingId);
+    if (duplicate) {
+      showToast(t("categories.duplicate"));
+      return;
+    }
+
     setIsSaving(true);
-    const payload = { ...form, parent_id: form.parent_id || null };
+    const payload = { ...form, name: { fr: nameFr, ar: nameAr }, parent_id: form.parent_id || null };
 
     try {
       if (editingId) {
         await updateCategory(editingId, payload);
+        showToast(t("common.saved"));
       } else {
         await createCategory(payload);
+        showToast(t("common.created"));
       }
       resetForm();
       await load();
+    } catch (err) {
+      showToast(err.message || t("common.error"));
     } finally {
       setIsSaving(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm(t("common.confirmDelete"))) return;
-    await deleteCategory(id);
-    load();
+    setPendingDeleteId(id);
+    setConfirmOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      await deleteCategory(pendingDeleteId);
+      showToast(t("common.deleted"));
+      await load();
+    } catch (err) {
+      showToast(err.message || t("categories.deleteFailed"));
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+      setPendingDeleteId(null);
+    }
   }
 
   return (
@@ -67,7 +162,14 @@ export default function AdminCategories() {
       <div>
         <h1 className="mb-6 font-display text-2xl font-semibold text-ink dark:text-gray-100">{t("categories.title")}</h1>
 
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
+        {loading ? (
+          <AdminStateCard state="loading" title={t("common.loading")} description={t("categories.loading")} />
+        ) : error ? (
+          <AdminStateCard state="error" title={t("common.error")} description={error} actionLabel={t("common.retry")} onAction={load} />
+        ) : categories.length === 0 ? (
+          <AdminStateCard state="empty" title={t("common.noResults")} description={t("categories.empty")} onAction={load} actionLabel={t("common.refresh")} />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
           <table className="w-full text-start text-sm">
             <thead className="border-b border-gray-light text-ink/60 dark:border-white/10 dark:text-gray-400">
               <tr>
@@ -77,25 +179,29 @@ export default function AdminCategories() {
               </tr>
             </thead>
             <tbody>
-              {categories.map((cat) => (
-                <tr key={cat.id} className="border-b border-gray-light last:border-0 hover:bg-gray-light/50 dark:border-white/10 dark:hover:bg-white/5">
-                  <td className="p-4 text-ink dark:text-gray-100">{cat.parent_id ? `— ${cat.name.fr}` : cat.name.fr}</td>
-                  <td className="p-4 text-ink dark:text-gray-100" dir="rtl">{cat.name.ar}</td>
-                  <td className="p-4">
-                    <div className="flex gap-3">
-                      <button onClick={() => startEdit(cat)} className="text-[#C19B2E] hover:underline dark:text-[#D4AF37]">
-                        {t("common:actions.edit")}
-                      </button>
-                      <button onClick={() => handleDelete(cat.id)} className="text-red-600 hover:underline dark:text-red-400">
-                        {t("common:actions.delete")}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {categories.map((cat) => {
+                const name = getCategoryNameParts(cat);
+                return (
+                  <tr key={cat.id} className="border-b border-gray-light last:border-0 hover:bg-gray-light/50 dark:border-white/10 dark:hover:bg-white/5">
+                    <td className="p-4 text-ink dark:text-gray-100">{cat.parent_id ? `— ${name.fr}` : name.fr}</td>
+                    <td className="p-4 text-ink dark:text-gray-100" dir="rtl">{name.ar}</td>
+                    <td className="p-4">
+                      <div className="flex gap-3">
+                        <button onClick={() => startEdit(cat)} className="text-[#C19B2E] hover:underline dark:text-[#D4AF37]">
+                          {t("common:actions.edit")}
+                        </button>
+                        <button onClick={() => handleDelete(cat.id)} className="text-red-600 hover:underline dark:text-red-400">
+                          {t("common:actions.delete")}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="h-fit space-y-4 rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
@@ -141,6 +247,18 @@ export default function AdminCategories() {
           )}
         </div>
       </form>
+
+      <Modal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title={t("categories.deleteConfirmTitle")}
+        actions={[
+          { label: t("common:actions.cancel"), onClick: () => setConfirmOpen(false), variant: "ghost" },
+          { label: t("common:actions.delete"), onClick: confirmDelete, variant: "danger", isLoading: deleting },
+        ]}
+      >
+        <p>{t("categories.deleteConfirm")}</p>
+      </Modal>
     </div>
   );
 }

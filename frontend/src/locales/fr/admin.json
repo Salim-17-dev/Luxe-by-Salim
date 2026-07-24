@@ -1,10 +1,17 @@
 {
   "login": {
     "title": "Connexion administrateur",
+    "welcome": "Bienvenue",
+    "subtitle": "Accédez à votre espace de gestion Bella Check",
     "email": "E-mail",
+    "emailPlaceholder": "admin@bellacheck.ma",
     "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
     "submit": "Se connecter",
-    "error": "Identifiants incorrects."
+    "error": "Identifiants incorrects.",
+    "backToShop": "Retour à la boutique",
+    "copyright": "Administration"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -26,7 +33,14 @@
     "totalOrders": "Commandes totales",
     "revenue": "Chiffre d'affaires",
     "productsCount": "Produits",
+    "categoriesCount": "Catégories",
+    "customersCount": "Clients",
+    "pendingOrders": "En attente",
     "lowStock": "Stock faible",
+    "outOfStock": "Rupture de stock",
+    "contactMessages": "Messages",
+    "promoCodes": "Codes promo",
+    "activePromos": "Promos actives",
     "bestSellers": "Meilleures ventes",
     "recentOrders": "Commandes récentes",
     "viewAllOrders": "Voir toutes les commandes",
@@ -36,7 +50,10 @@
     "whatsappOrders": "Via WhatsApp",
     "paymentMethods": "Méthodes de paiement",
     "codOrders": "Paiement à la livraison",
-    "onlineOrders": "Paiement en ligne"
+    "onlineOrders": "Paiement en ligne",
+    "loading": "Chargement du tableau de bord...",
+    "errorTitle": "Impossible de charger le tableau de bord",
+    "errorMessage": "Les données du tableau de bord n'ont pas pu être chargées."
   },
   "quickActions": {
     "addProduct": "+ Nouveau produit",
@@ -65,9 +82,15 @@
     "images": "Images du produit",
     "uploadImages": "Ajouter des images",
     "deleteConfirm": "Supprimer ce produit définitivement ?",
+    "deleteConfirmTitle": "Supprimer ce produit",
+    "deleted": "Produit supprimé.",
+    "deleteFailed": "La suppression a échoué.",
     "saved": "Produit enregistré avec succès.",
     "search": "Rechercher un produit...",
-    "items": "produits"
+    "items": "produits",
+    "loading": "Chargement des produits...",
+    "errorTitle": "Impossible de charger les produits",
+    "empty": "Aucun produit ne correspond à cette recherche."
   },
   "categories": {
     "title": "Catégories",
@@ -75,10 +98,21 @@
     "nameFr": "Nom (Français)",
     "nameAr": "Nom (Arabe)",
     "parent": "Catégorie parente",
-    "none": "Aucune (catégorie principale)"
+    "none": "Aucune (catégorie principale)",
+    "loading": "Chargement des catégories...",
+    "errorTitle": "Impossible de charger les catégories",
+    "empty": "Aucune catégorie n'a encore été créée.",
+    "validation": "Le nom français et arabe sont requis.",
+    "duplicate": "Cette catégorie existe déjà.",
+    "deleteFailed": "Impossible de supprimer cette catégorie.",
+    "deleteConfirmTitle": "Supprimer cette catégorie",
+    "deleteConfirm": "Cette action est irréversible et peut être bloquée si des produits ou sous-catégories sont associés."
   },
   "orders": {
     "title": "Commandes",
+    "loading": "Chargement des commandes...",
+    "errorTitle": "Impossible de charger les commandes",
+    "empty": "Aucune commande ne correspond à ce filtre.",
     "orderNumber": "N° commande",
     "customer": "Client",
     "date": "Date",
@@ -136,7 +170,15 @@
     "minOrder": "Montant minimum de commande",
     "expiresAt": "Date d'expiration",
     "usageLimit": "Limite d'utilisation",
-    "timesUsed": "Utilisations"
+    "timesUsed": "Utilisations",
+    "loading": "Chargement des codes promo...",
+    "errorTitle": "Impossible de charger les codes promo",
+    "empty": "Aucun code promo n'a encore été créé.",
+    "validation": "Le code est requis.",
+    "valueValidation": "La valeur du code promo doit être supérieure à 0.",
+    "deleteFailed": "La suppression a échoué.",
+    "deleteConfirmTitle": "Supprimer ce code promo",
+    "deleteConfirm": "Cette action supprimera définitivement le code promo."
   },
   "banners": {
     "title": "Bannières promotionnelles",
@@ -147,7 +189,14 @@
     "subtitleAr": "Sous-titre (Arabe)",
     "image": "Image",
     "link": "Lien (optionnel)",
-    "order": "Ordre d'affichage"
+    "order": "Ordre d'affichage",
+    "loading": "Chargement des bannières...",
+    "errorTitle": "Impossible de charger les bannières",
+    "empty": "Aucune bannière n'a encore été créée.",
+    "validation": "Un titre est requis.",
+    "deleteFailed": "La suppression a échoué.",
+    "deleteConfirmTitle": "Supprimer cette bannière",
+    "deleteConfirm": "Cette action supprimera définitivement la bannière."
   },
   "customers": {
     "title": "Clients",
@@ -155,14 +204,26 @@
     "phone": "Téléphone",
     "ordersCount": "Nombre de commandes",
     "totalSpent": "Total dépensé",
-    "lastOrder": "Dernière commande"
+    "lastOrder": "Dernière commande",
+    "search": "Rechercher un client...",
+    "all": "Tous les clients",
+    "withOrders": "Avec commandes",
+    "highValue": "Valeur élevée",
+    "loading": "Chargement des clients...",
+    "errorTitle": "Impossible de charger les clients",
+    "empty": "Aucun client ne correspond à ce filtre."
   },
   "messages": {
     "title": "Messages de contact",
     "from": "De",
     "subject": "Sujet",
     "date": "Date",
-    "markRead": "Marquer comme lu"
+    "markRead": "Marquer comme lu",
+    "markedRead": "Message marqué comme lu.",
+    "markReadFailed": "La mise à jour a échoué.",
+    "loading": "Chargement des messages...",
+    "errorTitle": "Impossible de charger les messages",
+    "empty": "Aucun message de contact n'a été reçu pour le moment."
   },
   "settings": {
     "title": "Paramètres",
@@ -173,7 +234,11 @@
     "whatsapp": "Numéro WhatsApp",
     "instagram": "Lien Instagram",
     "facebook": "Lien Facebook",
-    "tiktok": "Lien TikTok"
+    "tiktok": "Lien TikTok",
+    "loading": "Chargement des paramètres...",
+    "errorTitle": "Impossible de charger les paramètres",
+    "errorMessage": "Les paramètres n'ont pas pu être chargés.",
+    "saved": "Paramètres enregistrés."
   },
   "common": {
     "actions": "Actions",

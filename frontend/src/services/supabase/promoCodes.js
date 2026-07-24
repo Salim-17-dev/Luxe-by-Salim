@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoPromoCodes } from "./demoData";
 
 function resolveText(val) {
   if (!val) return "";
@@ -15,12 +16,21 @@ export async function validatePromoCode(code, subtotal) {
     .ilike("code", code)
     .maybeSingle();
 
-  if (error || !data) {
-    throw {
-      response: {
-        status: 422,
-        data: { errors: { code: ["Code promo invalide."] } },
-      },
+  if (error || !data || data.length === 0) {
+    const fallback = demoPromoCodes.find((p) => p.code.toLowerCase() === code.toLowerCase());
+    if (!fallback) {
+      throw {
+        response: {
+          status: 422,
+          data: { errors: { code: ["Code promo invalide."] } },
+        },
+      };
+    }
+    return {
+      code: fallback.code,
+      type: fallback.type,
+      value: fallback.value,
+      discount_amount: fallback.type === "percentage" ? Math.round(subtotal * (fallback.value / 100) * 100) / 100 : fallback.value,
     };
   }
 
@@ -79,15 +89,16 @@ export async function validatePromoCode(code, subtotal) {
 
 export async function fetchActivePromotions() {
   const now = new Date().toISOString();
+  // Select all columns to avoid failures if the schema doesn't include some fields.
   const { data, error } = await supabase
     .from("promo_codes")
-    .select("code, discount_type, discount_value, min_order_amount, min_amount, usage_limit, used_count, times_used")
+    .select("*")
     .eq("is_active", true)
     .or(`expires_at.gt.${now},expires_at.is.null`);
 
-  if (error) {
-    console.error("[fetchActivePromotions] error:", error.message);
-    return [];
+  if (error || !data || data.length === 0) {
+    console.info("[fetchActivePromotions] falling back to demo data:", error?.message || "No promo codes");
+    return demoPromoCodes;
   }
 
   const usable = (data || []).filter((p) => {

@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoSettings } from "./demoData";
 
 export async function fetchSettings() {
   const { data, error } = await supabase.from("settings").select("*");
@@ -13,8 +14,8 @@ export async function fetchSettings() {
     tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@bella.luxe",
   };
 
-  if (error || !data) {
-    return defaults;
+  if (error || !data || data.length === 0) {
+    return { ...defaults, ...demoSettings };
   }
 
   const mapped = {};

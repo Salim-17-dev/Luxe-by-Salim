@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoCategories } from "./demoData";
 
 function resolveText(val) {
   if (!val) return "";
@@ -7,26 +8,44 @@ function resolveText(val) {
   return String(val);
 }
 
-export async function fetchCategories() {
-  const { data, error } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    console.error("[fetchCategories] error:", error.message);
-    return { data: [] };
+function parseLegacyNameField(name) {
+  if (!name) return { fr: "", ar: "" };
+  if (typeof name === "object") return { fr: name.fr || "", ar: name.ar || "" };
+  if (typeof name === "string") {
+    try {
+      const parsed = JSON.parse(name);
+      if (parsed && typeof parsed === "object") return { fr: parsed.fr || "", ar: parsed.ar || "" };
+    } catch (e) {
+      return { fr: name, ar: "" };
+    }
   }
+  return { fr: String(name), ar: "" };
+}
 
-  const categories = (data || []).map((cat) => ({
-    ...cat,
-    name: resolveText(cat.name),
-    description: cat.description ? resolveText(cat.description) : null,
-    parent_id: cat.parent_id || null,
-    display_order: cat.display_order ?? cat.sort_order ?? 0,
-    children: [],
-  }));
+export async function fetchCategories() {
+  // Select all to be compatible with the actual schema
+  const { data, error } = await supabase.from("categories").select("*").eq("is_active", true).order("created_at", { ascending: true });
+
+  if (error) throw error;
+  if (!data || data.length === 0) return { data: [] };
+
+  const categories = (data || []).map((cat) => {
+    const legacy = parseLegacyNameField(cat.name);
+    const nameFr = cat.name || legacy.fr || "";
+    const nameAr = cat.name_ar || legacy.ar || "";
+    const description = cat.description_fr || cat.description_ar || cat.description || null;
+
+    return {
+      ...cat,
+      name: resolveText(nameFr || nameAr),
+      name: nameFr,
+      name_ar: nameAr,
+      description: description ? resolveText(description) : null,
+      parent_id: cat.parent_id || null,
+      display_order: cat.display_order ?? cat.sort_order ?? 0,
+      children: [],
+    };
+  });
 
   const byId = Object.fromEntries(categories.map((c) => [c.id, c]));
 

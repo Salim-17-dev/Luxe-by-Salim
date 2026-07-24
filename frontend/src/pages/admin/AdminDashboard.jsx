@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import StatCard from "../../components/admin/StatCard";
 import OrderStatusBadge from "../../components/admin/OrderStatusBadge";
-import Spinner from "../../components/ui/Spinner";
+import AdminStateCard from "../../components/admin/AdminStateCard";
 import { formatCurrency } from "../../lib/formatCurrency";
 import { fetchDashboardStats } from "../../services/supabase/admin/adminDashboard";
 import { fetchAdminOrders } from "../../services/supabase/admin/adminOrders";
@@ -21,31 +21,38 @@ export default function AdminDashboard() {
   const { t } = useTranslation("admin");
   const [stats, setStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
-  const [statsError, setStatsError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchDashboardStats()
-      .then(setStats)
-      .catch(() => {
-        // On error, set empty stats so page renders
-        setStats({
-          total_orders: 0,
-          revenue: 0,
-          products_count: 0,
-          low_stock_count: 0,
-          order_methods: { website: 0, whatsapp: 0, website_pct: 0, whatsapp_pct: 0 },
-          payment_methods: { cod: 0, online: 0, cod_pct: 0, online_pct: 0 },
-          best_sellers: [],
-        });
-        setStatsError(true);
-      });
-    fetchAdminOrders({ per_page: 8 })
-      .then((res) => setRecentOrders(res.data))
-      .catch(() => setRecentOrders([]));
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [statsData, ordersData] = await Promise.all([
+        fetchDashboardStats(),
+        fetchAdminOrders({ per_page: 8 }),
+      ]);
+      setStats(statsData);
+      setRecentOrders(ordersData.data || []);
+    } catch (err) {
+      setError(err.message || "Unable to load dashboard data.");
+      setStats(null);
+      setRecentOrders([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  if (!stats) {
-    return <div className="flex justify-center py-20"><Spinner /></div>;
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  if (loading) {
+    return <AdminStateCard state="loading" title={t("dashboard.loading")} description={t("common.loading")} />;
+  }
+
+  if (error || !stats) {
+    return <AdminStateCard state="error" title={t("dashboard.errorTitle")} description={error || t("dashboard.errorMessage")} actionLabel={t("common.retry")} onAction={loadDashboard} />;
   }
 
   const totalOrders = stats.total_orders || 0;
@@ -78,11 +85,21 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main KPI cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         <StatCard label={t("dashboard.totalOrders")} value={stats.total_orders} icon={<OrderIcon />} color="gold" />
         <StatCard label={t("dashboard.revenue")} value={formatCurrency(stats.revenue)} icon={<RevenueIcon />} color="green" />
         <StatCard label={t("dashboard.productsCount")} value={stats.products_count} icon={<BoxIcon />} color="blue" />
+        <StatCard label={t("dashboard.categoriesCount")} value={stats.categories_count} icon={<CategoryIcon />} color="purple" />
+        <StatCard label={t("dashboard.customersCount")} value={stats.customers_count} icon={<PeopleIcon />} color="orange" />
+        <StatCard label={t("dashboard.pendingOrders")} value={stats.pending_orders} icon={<PendingIcon />} color="gold" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         <StatCard label={t("dashboard.lowStock")} value={stats.low_stock_count} icon={<AlertIcon />} color="orange" />
+        <StatCard label={t("dashboard.outOfStock")} value={stats.out_of_stock_count} icon={<OutOfStockIcon />} color="red" />
+        <StatCard label={t("dashboard.contactMessages")} value={stats.contact_messages_count} icon={<MessageIcon />} color="blue" />
+        <StatCard label={t("dashboard.promoCodes")} value={stats.promo_codes_count} icon={<PromoIcon />} color="green" />
+        <StatCard label={t("dashboard.activePromos")} value={stats.active_promo_count} icon={<PromoIcon />} color="gold" />
         <StatCard label={t("dashboard.websiteOrders")} value={stats.order_methods.website} icon={<WebIcon />} color="gold" />
       </div>
 
@@ -219,6 +236,11 @@ function RevenueIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="cur
 function BoxIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>; }
 function AlertIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>; }
 function WebIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>; }
+function CategoryIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 7h6"/><path d="M4 12h10"/><path d="M4 17h14"/></svg>; }
+function PeopleIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>; }
+function PendingIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>; }
+function OutOfStockIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M3 3h18v18H3z"/><path d="m8 8 8 8"/><path d="m16 8-8 8"/></svg>; }
+function MessageIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M4 4h16v12H8l-4 4z"/></svg>; }
 function PlusBoxIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>; }
 function PlusTagIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="14" y1="5" x2="14" y2="9"/><line x1="12" y1="7" x2="16" y2="7"/></svg>; }
 function PromoIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>; }

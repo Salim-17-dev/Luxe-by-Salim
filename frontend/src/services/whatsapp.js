@@ -2,6 +2,13 @@ import i18n from "../i18n";
 import { WHATSAPP_NUMBER } from "../lib/constants";
 import { formatCurrency } from "../lib/formatCurrency";
 
+function resolveText(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object") return value.fr || value.ar || Object.values(value)[0] || "";
+  return String(value);
+}
+
 function buildLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
@@ -11,10 +18,14 @@ export function buildProductInquiryLink(product) {
   const url = window.location.href;
   const price = formatCurrency(product.price);
 
+  // New flat schema: name_fr / name_ar
+  const productName = lang === "ar"
+    ? (product.name_ar || product.name_fr || resolveText(product.name))
+    : (product.name_fr || product.name_ar || resolveText(product.name));
   const message =
     lang === "ar"
-      ? `مرحبًا، أنا مهتمة بهذا المنتج: ${product.name} (${price}).\nرابط المنتج: ${url}\nهل يمكنكم إعطائي مزيدًا من المعلومات؟`
-      : `Bonjour, je suis intéressé(e) par ce produit : ${product.name} (${price}).\nLien : ${url}\nPouvez-vous me donner plus d'informations ?`;
+      ? `مرحبًا، أنا مهتمة بهذا المنتج: ${productName} (${price}).\nرابط المنتج: ${url}\nهل يمكنكم إعطائي مزيدًا من المعلومات؟`
+      : `Bonjour, je suis intéressé(e) par ce produit : ${productName} (${price}).\nLien : ${url}\nPouvez-vous me donner plus d'informations ?`;
 
   return buildLink(message);
 }
@@ -40,7 +51,7 @@ export function buildOrderConfirmationLink(order) {
   const message =
     lang === "ar"
       ? [
-          "مرحبًا، لقد قمت للتو بطلب على BELLA LUXE.",
+          "مرحبًا، لقد قمت للتو بطلب على Bella Check.",
           `رقم الطلب: ${order.order_number}`,
           `الاسم: ${order.customer_name}`,
           `الهاتف: ${order.customer_phone}`,
@@ -54,7 +65,7 @@ export function buildOrderConfirmationLink(order) {
           "يرجى تأكيد طلبي. شكرًا لكم.",
           ].join("\n")
       : [
-          "Bonjour, je viens de passer une commande sur BELLA LUXE.",
+          "Bonjour, je viens de passer une commande sur Bella Check.",
           `N° de commande : ${order.order_number}`,
           `Nom : ${order.customer_name}`,
           `Téléphone : ${order.customer_phone}`,

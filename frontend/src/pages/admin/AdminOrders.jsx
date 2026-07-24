@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import Spinner from "../../components/ui/Spinner";
 import OrderStatusBadge from "../../components/admin/OrderStatusBadge";
+import AdminStateCard from "../../components/admin/AdminStateCard";
 import { formatCurrency } from "../../lib/formatCurrency";
 import { fetchAdminOrders } from "../../services/supabase/admin/adminOrders";
 import { ORDER_STATUSES } from "../../lib/constants";
@@ -16,30 +16,38 @@ const METHOD_BADGE = {
 };
 
 export default function AdminOrders() {
-  const { t } = useTranslation("admin");
+  const { t } = useTranslation(["admin", "common"]);
   const [orders, setOrders] = useState([]);
   const [meta, setMeta] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 350);
 
-  const load = useCallback(() => {
-    setIsLoading(true);
-    fetchAdminOrders({
-      status: statusFilter || undefined,
-      search: debouncedSearch || undefined,
-      page,
-      per_page: 15,
-    }).then((res) => {
-      setOrders(res.data);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAdminOrders({
+        status: statusFilter || undefined,
+        search: debouncedSearch || undefined,
+        page,
+        per_page: 15,
+      });
+      setOrders(res.data || []);
       setMeta(res.meta);
-      setIsLoading(false);
-    });
-  }, [statusFilter, debouncedSearch, page]);
+    } catch (err) {
+      setError(err.message || t("common:error"));
+      setOrders([]);
+      setMeta(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, debouncedSearch, page, t]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
   useEffect(() => { setPage(1); }, [statusFilter, debouncedSearch]);
 
   return (
@@ -81,11 +89,14 @@ export default function AdminOrders() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
-        {isLoading ? (
-          <div className="flex justify-center py-16"><Spinner /></div>
-        ) : (
+      {loading ? (
+        <AdminStateCard state="loading" title={t("orders.loading")} description={t("common:loading")} />
+      ) : error ? (
+        <AdminStateCard state="error" title={t("orders.errorTitle")} description={error} actionLabel={t("common:retry")} onAction={load} />
+      ) : orders.length === 0 ? (
+        <AdminStateCard state="empty" title={t("common.noResults")} description={t("orders.empty")} onAction={load} actionLabel={t("common:refresh")} />
+      ) : (
+        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -122,16 +133,12 @@ export default function AdminOrders() {
                     </td>
                   </tr>
                 ))}
-                {orders.length === 0 && (
-                  <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-muted">{t("common.noResults")}</td></tr>
-                )}
               </tbody>
             </table>
           </div>
-        )}
 
-        {/* Pagination */}
-        {meta && meta.last_page > 1 && (
+          {/* Pagination */}
+          {meta && meta.last_page > 1 && (
           <div className="flex items-center justify-between border-t border-gray-mid/30 px-4 py-3 dark:border-white/10">
             <p className="text-xs text-muted dark:text-white/40">
               {meta.from}–{meta.to} / {meta.total}
@@ -147,8 +154,9 @@ export default function AdminOrders() {
               <PagBtn disabled={page >= meta.last_page} onClick={() => setPage(page + 1)}>→</PagBtn>
             </div>
           </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

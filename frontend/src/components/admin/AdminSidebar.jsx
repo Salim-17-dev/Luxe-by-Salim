@@ -83,31 +83,23 @@ function SidebarContent({ t, collapsed, setCollapsed, mobileOpen, setMobileOpen,
         className={`flex items-center gap-3 px-4 py-5 ${collapsed ? "justify-center" : ""}`}
         style={{ borderBottom: `1px solid ${dividerColor}` }}
       >
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-          style={{ backgroundColor: logoBg, border: "1.5px solid rgba(212,175,55,0.4)" }}
-        >
+        {collapsed ? (
+          /* Mode réduit : icône carrée du logo SVG */
           <img
             src="/logo.png"
-            alt="BELLA LUXE"
-            className=" object-center rounded-full shadow-[0_2px_8px_rgba(212,175,55,0.2)]"
-            onError={(e) => { e.currentTarget.style.display = "none"; }}
+            alt="Bella Check"
+            style={{ height: 36, width: 36, objectFit: "contain" }}
           />
-        </div>
-        {!collapsed && (
-          <div>
-            <p
-              className="font-display text-sm font-bold tracking-widest uppercase"
-              style={{ color: textPrimary }}
-            >
-              BELLA <span style={{ color: "#D4AF37" }}>LUXE</span>
-            </p>
-            <p className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: "#D4AF37" }}>
-              Admin
-            </p>
-          </div>
+        ) : (
+          /* Mode étendu : logo complet */
+          <img
+            src="/logo.png"
+            alt="Bella Check"
+            style={{ height: 40, width: "auto", objectFit: "contain", maxWidth: 160 }}
+          />
         )}
       </div>
+
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">

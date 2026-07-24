@@ -1,10 +1,17 @@
 {
   "login": {
     "title": "تسجيل دخول المسؤول",
+    "welcome": "أهلاً بك",
+    "subtitle": "ادخلي إلى لوحة تحكم Bella Check",
     "email": "البريد الإلكتروني",
+    "emailPlaceholder": "admin@bellacheck.ma",
     "password": "كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
     "submit": "تسجيل الدخول",
-    "error": "بيانات الدخول غير صحيحة."
+    "error": "بيانات الدخول غير صحيحة.",
+    "backToShop": "العودة إلى المتجر",
+    "copyright": "لوحة التحكم"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -26,7 +33,14 @@
     "totalOrders": "إجمالي الطلبات",
     "revenue": "الإيرادات",
     "productsCount": "المنتجات",
+    "categoriesCount": "الفئات",
+    "customersCount": "العملاء",
+    "pendingOrders": "قيد الانتظار",
     "lowStock": "مخزون منخفض",
+    "outOfStock": "نفد المخزون",
+    "contactMessages": "الرسائل",
+    "promoCodes": "أكواد الخصم",
+    "activePromos": "العروض النشطة",
     "bestSellers": "الأكثر مبيعًا",
     "recentOrders": "الطلبات الأخيرة",
     "viewAllOrders": "عرض كل الطلبات",
@@ -36,7 +50,10 @@
     "whatsappOrders": "عبر واتساب",
     "paymentMethods": "طرق الدفع",
     "codOrders": "الدفع عند الاستلام",
-    "onlineOrders": "الدفع الإلكتروني"
+    "onlineOrders": "الدفع الإلكتروني",
+    "loading": "جارٍ تحميل لوحة التحكم...",
+    "errorTitle": "تعذر تحميل لوحة التحكم",
+    "errorMessage": "تعذر تحميل بيانات لوحة التحكم."
   },
   "quickActions": {
     "addProduct": "+ منتج جديد",
@@ -65,9 +82,15 @@
     "images": "صور المنتج",
     "uploadImages": "إضافة صور",
     "deleteConfirm": "هل تريدين حذف هذا المنتج نهائيًا؟",
+    "deleteConfirmTitle": "حذف هذا المنتج",
+    "deleted": "تم حذف المنتج.",
+    "deleteFailed": "فشل الحذف.",
     "saved": "تم حفظ المنتج بنجاح.",
     "search": "ابحث عن منتج...",
-    "items": "منتجات"
+    "items": "منتجات",
+    "loading": "جارٍ تحميل المنتجات...",
+    "errorTitle": "تعذر تحميل المنتجات",
+    "empty": "لا يوجد منتجات تطابق هذا البحث."
   },
   "categories": {
     "title": "الفئات",
@@ -75,10 +98,21 @@
     "nameFr": "الاسم (فرنسي)",
     "nameAr": "الاسم (عربي)",
     "parent": "الفئة الأم",
-    "none": "بدون (فئة رئيسية)"
+    "none": "بدون (فئة رئيسية)",
+    "loading": "جارٍ تحميل الفئات...",
+    "errorTitle": "تعذر تحميل الفئات",
+    "empty": "لم يتم إنشاء أي فئة بعد.",
+    "validation": "الاسم الفرنسي والعربي مطلوبان.",
+    "duplicate": "هذه الفئة موجودة بالفعل.",
+    "deleteFailed": "تعذر حذف هذه الفئة.",
+    "deleteConfirmTitle": "حذف هذه الفئة",
+    "deleteConfirm": "هذا الإجراء لا يمكن التراجع عنه وقد يُمنع إذا كانت هناك منتجات أو فئات فرعية مرتبطة."
   },
   "orders": {
     "title": "الطلبات",
+    "loading": "جارٍ تحميل الطلبات...",
+    "errorTitle": "تعذر تحميل الطلبات",
+    "empty": "لا توجد طلبات تطابق هذا الفلتر.",
     "orderNumber": "رقم الطلب",
     "customer": "العميل",
     "date": "التاريخ",
@@ -136,7 +170,15 @@
     "minOrder": "الحد الأدنى لمبلغ الطلب",
     "expiresAt": "تاريخ الانتهاء",
     "usageLimit": "حد الاستخدام",
-    "timesUsed": "عدد الاستخدامات"
+    "timesUsed": "عدد الاستخدامات",
+    "loading": "جارٍ تحميل أكواد الخصم...",
+    "errorTitle": "تعذر تحميل أكواد الخصم",
+    "empty": "لم يتم إنشاء أي كود خصم بعد.",
+    "validation": "الكود مطلوب.",
+    "valueValidation": "يجب أن تكون قيمة كود الخصم أكبر من 0.",
+    "deleteFailed": "فشل الحذف.",
+    "deleteConfirmTitle": "حذف هذا الكود",
+    "deleteConfirm": "سيؤدي هذا الإجراء إلى حذف الكود نهائيًا."
   },
   "banners": {
     "title": "اللافتات الترويجية",
@@ -147,7 +189,14 @@
     "subtitleAr": "العنوان الفرعي (عربي)",
     "image": "الصورة",
     "link": "الرابط (اختياري)",
-    "order": "ترتيب العرض"
+    "order": "ترتيب العرض",
+    "loading": "جارٍ تحميل اللافتات...",
+    "errorTitle": "تعذر تحميل اللافتات",
+    "empty": "لم يتم إنشاء أي لافتة بعد.",
+    "validation": "العنوان مطلوب.",
+    "deleteFailed": "فشل الحذف.",
+    "deleteConfirmTitle": "حذف هذه اللافتة",
+    "deleteConfirm": "سيؤدي هذا الإجراء إلى حذف اللافتة نهائيًا."
   },
   "customers": {
     "title": "العملاء",
@@ -155,14 +204,26 @@
     "phone": "الهاتف",
     "ordersCount": "عدد الطلبات",
     "totalSpent": "إجمالي الإنفاق",
-    "lastOrder": "آخر طلب"
+    "lastOrder": "آخر طلب",
+    "search": "ابحث عن عميل...",
+    "all": "كل العملاء",
+    "withOrders": "ذوي الطلبات",
+    "highValue": "قيمة مرتفعة",
+    "loading": "جارٍ تحميل العملاء...",
+    "errorTitle": "تعذر تحميل العملاء",
+    "empty": "لا يوجد عملاء يطابقون هذا الفلتر."
   },
   "messages": {
     "title": "رسائل التواصل",
     "from": "من",
     "subject": "الموضوع",
     "date": "التاريخ",
-    "markRead": "وضع علامة مقروء"
+    "markRead": "وضع علامة مقروء",
+    "markedRead": "تم وضع علامة على الرسالة كمقروءة.",
+    "markReadFailed": "فشل التحديث.",
+    "loading": "جارٍ تحميل الرسائل...",
+    "errorTitle": "تعذر تحميل الرسائل",
+    "empty": "لم يتم استلام أي رسالة اتصال بعد."
   },
   "settings": {
     "title": "الإعدادات",
@@ -173,7 +234,11 @@
     "whatsapp": "رقم واتساب",
     "instagram": "رابط انستغرام",
     "facebook": "رابط فيسبوك",
-    "tiktok": "رابط تيك توك"
+    "tiktok": "رابط تيك توك",
+    "loading": "جارٍ تحميل الإعدادات...",
+    "errorTitle": "تعذر تحميل الإعدادات",
+    "errorMessage": "تعذر تحميل الإعدادات.",
+    "saved": "تم حفظ الإعدادات."
   },
   "common": {
     "actions": "إجراءات",

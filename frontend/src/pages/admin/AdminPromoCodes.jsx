@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import Button from "../../components/ui/Button";
+import Modal from "../../components/ui/Modal";
+import AdminStateCard from "../../components/admin/AdminStateCard";
+import { useToastStore } from "../../components/ui/Toast";
 import { formatCurrency } from "../../lib/formatCurrency";
 import {
   fetchAdminPromoCodes,
@@ -27,14 +30,29 @@ export default function AdminPromoCodes() {
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const showToast = useToastStore((s) => s.showToast);
 
-  async function load() {
-    setCodes(await fetchAdminPromoCodes());
-  }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setCodes(await fetchAdminPromoCodes());
+    } catch (err) {
+      setError(err.message || t("common:error"));
+      setCodes([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   function resetForm() {
     setEditingId(null);
@@ -56,9 +74,18 @@ export default function AdminPromoCodes() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!form.code.trim()) {
+      showToast(t("promotions.validation"));
+      return;
+    }
+    if (!form.value || Number(form.value) <= 0) {
+      showToast(t("promotions.valueValidation"));
+      return;
+    }
     setIsSaving(true);
     const payload = {
       ...form,
+      code: form.code.trim(),
       min_order_amount: form.min_order_amount || null,
       expires_at: form.expires_at || null,
       usage_limit: form.usage_limit || null,
@@ -67,20 +94,39 @@ export default function AdminPromoCodes() {
     try {
       if (editingId) {
         await updatePromoCode(editingId, payload);
+        showToast(t("common:saved"));
       } else {
         await createPromoCode(payload);
+        showToast(t("common:created"));
       }
       resetForm();
       await load();
+    } catch (err) {
+      showToast(err.message || t("common:error"));
     } finally {
       setIsSaving(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm(t("common.confirmDelete"))) return;
-    await deletePromoCode(id);
-    load();
+    setPendingDeleteId(id);
+    setConfirmOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      await deletePromoCode(pendingDeleteId);
+      showToast(t("common:deleted"));
+      await load();
+    } catch (err) {
+      showToast(err.message || t("promotions.deleteFailed"));
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+      setPendingDeleteId(null);
+    }
   }
 
   return (
@@ -88,7 +134,14 @@ export default function AdminPromoCodes() {
       <div>
         <h1 className="mb-6 font-display text-2xl font-semibold text-ink dark:text-gray-100">{t("promotions.title")}</h1>
 
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
+        {loading ? (
+          <AdminStateCard state="loading" title={t("promotions.loading")} description={t("common:loading")} />
+        ) : error ? (
+          <AdminStateCard state="error" title={t("promotions.errorTitle")} description={error} actionLabel={t("common:retry")} onAction={load} />
+        ) : codes.length === 0 ? (
+          <AdminStateCard state="empty" title={t("common.noResults")} description={t("promotions.empty")} onAction={load} actionLabel={t("common:refresh")} />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
           <table className="w-full text-start text-sm">
             <thead className="border-b border-gray-light text-ink/60 dark:border-white/10 dark:text-gray-400">
               <tr>
@@ -131,6 +184,7 @@ export default function AdminPromoCodes() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="h-fit space-y-4 rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
@@ -206,6 +260,16 @@ export default function AdminPromoCodes() {
           )}
         </div>
       </form>
+      <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-ink dark:text-white">{t("promotions.deleteConfirmTitle")}</h3>
+          <p className="text-sm text-muted">{t("promotions.deleteConfirm")}</p>
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>{t("common:cancel")}</Button>
+            <Button variant="danger" isLoading={deleting} onClick={confirmDelete}>{t("common:delete")}</Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

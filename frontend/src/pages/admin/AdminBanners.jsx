@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import Modal from "../../components/ui/Modal";
+import AdminStateCard from "../../components/admin/AdminStateCard";
+import { useToastStore } from "../../components/ui/Toast";
 import {
   fetchAdminBanners,
   createBanner,
@@ -24,15 +27,30 @@ export default function AdminBanners() {
   const [imageFile, setImageFile] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const showToast = useToastStore((s) => s.showToast);
 
-  async function load() {
-    const res = await fetchAdminBanners();
-    setBanners(res.data);
-  }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAdminBanners();
+      setBanners(res.data || []);
+    } catch (err) {
+      setError(err.message || t("common:error"));
+      setBanners([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   function resetForm() {
     setEditingId(null);
@@ -53,26 +71,49 @@ export default function AdminBanners() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!form.title.fr.trim() && !form.title.ar.trim()) {
+      showToast(t("banners.validation"));
+      return;
+    }
     setIsSaving(true);
     const fields = { ...form, image: imageFile };
 
     try {
       if (editingId) {
         await updateBanner(editingId, fields);
+        showToast(t("common:saved"));
       } else {
         await createBanner(fields);
+        showToast(t("common:created"));
       }
       resetForm();
       await load();
+    } catch (err) {
+      showToast(err.message || t("common:error"));
     } finally {
       setIsSaving(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm(t("common.confirmDelete"))) return;
-    await deleteBanner(id);
-    load();
+    setPendingDeleteId(id);
+    setConfirmOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      await deleteBanner(pendingDeleteId);
+      showToast(t("common:deleted"));
+      await load();
+    } catch (err) {
+      showToast(err.message || t("banners.deleteFailed"));
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+      setPendingDeleteId(null);
+    }
   }
 
   return (
@@ -80,7 +121,14 @@ export default function AdminBanners() {
       <div>
         <h1 className="mb-6 font-display text-2xl font-semibold text-ink dark:text-gray-100">{t("banners.title")}</h1>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        {loading ? (
+          <AdminStateCard state="loading" title={t("banners.loading")} description={t("common:loading")} />
+        ) : error ? (
+          <AdminStateCard state="error" title={t("banners.errorTitle")} description={error} actionLabel={t("common:retry")} onAction={load} />
+        ) : banners.length === 0 ? (
+          <AdminStateCard state="empty" title={t("common.noResults")} description={t("banners.empty")} onAction={load} actionLabel={t("common:refresh")} />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
           {banners.map((banner) => (
             <div key={banner.id} className="overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
               <img src={banner.image_url} alt="" className="aspect-video w-full object-cover" />
@@ -99,6 +147,7 @@ export default function AdminBanners() {
             </div>
           ))}
         </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="h-fit space-y-4 rounded-2xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
@@ -160,6 +209,16 @@ export default function AdminBanners() {
           )}
         </div>
       </form>
+      <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-ink dark:text-white">{t("banners.deleteConfirmTitle")}</h3>
+          <p className="text-sm text-muted">{t("banners.deleteConfirm")}</p>
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>{t("common:cancel")}</Button>
+            <Button variant="danger" isLoading={deleting} onClick={confirmDelete}>{t("common:delete")}</Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

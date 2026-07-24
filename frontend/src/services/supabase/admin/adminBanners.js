@@ -1,8 +1,20 @@
 import { supabase } from "../../../lib/supabaseClient";
+import { demoBanners } from "../demoData";
 
 function resolveText(val) {
   if (!val) return "";
-  if (typeof val === "string") return val;
+  if (typeof val === "string") {
+    const t = val.trim();
+    if (t.startsWith("{")) {
+      try {
+        const p = JSON.parse(t);
+        if (p && typeof p === "object") return p.fr || p.ar || Object.values(p)[0] || "";
+      } catch (e) {
+        // ignore
+      }
+    }
+    return val;
+  }
   if (typeof val === "object") return val.fr || val.ar || Object.values(val)[0] || "";
   return String(val);
 }
@@ -14,8 +26,17 @@ export async function fetchAdminBanners() {
     .order("sort_order", { ascending: true });
 
   if (error) {
-    console.error("[fetchAdminBanners] error:", error.message);
-    return { data: [] };
+    console.info("[fetchAdminBanners] error, using demo banners:", error.message);
+    const mappedDemo = (demoBanners || []).map((b, idx) => ({
+      id: b.id ?? -(200 + idx),
+      title: b.title,
+      subtitle: b.subtitle || null,
+      image_url: b.image_url || null,
+      display_order: idx,
+      link_url: b.link_url || null,
+      is_active: true,
+    }));
+    return { data: mappedDemo };
   }
 
   const mapped = (data || []).map((b) => ({
@@ -34,6 +55,19 @@ export async function fetchAdminBanners() {
     display_order: b.display_order ?? b.sort_order ?? 0,
     link_url: b.link_url || b.url || b.link || null,
   }));
+
+  if (!mapped || mapped.length === 0) {
+    const mappedDemo = (demoBanners || []).map((b, idx) => ({
+      id: b.id ?? -(200 + idx),
+      title: b.title,
+      subtitle: b.subtitle || null,
+      image_url: b.image_url || null,
+      display_order: idx,
+      link_url: b.link_url || null,
+      is_active: true,
+    }));
+    return { data: mappedDemo };
+  }
 
   return { data: mapped };
 }

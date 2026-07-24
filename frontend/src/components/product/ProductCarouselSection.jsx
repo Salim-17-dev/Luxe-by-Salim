@@ -1,7 +1,8 @@
+import { memo } from "react";
 import ProductCard from "./ProductCard";
 import Carousel from "./Carousel";
 
-export default function ProductCarouselSection({ title, badge, products, className = "" }) {
+function ProductCarouselSectionComponent({ title, badge, products, className = "" }) {
   if (!products?.length) return null;
 
   return (
@@ -18,3 +19,6 @@ export default function ProductCarouselSection({ title, badge, products, classNa
     </section>
   );
 }
+
+const ProductCarouselSection = memo(ProductCarouselSectionComponent);
+export default ProductCarouselSection;

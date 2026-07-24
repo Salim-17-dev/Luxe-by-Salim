@@ -1,0 +1,5 @@
+
+// Connexion
+
+email: admin@bellaluxe.ma
+Password: BellaLuxe2026

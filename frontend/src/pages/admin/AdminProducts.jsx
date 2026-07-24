@@ -1,41 +1,75 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/ui/Button";
-import Spinner from "../../components/ui/Spinner";
+import Modal from "../../components/ui/Modal";
+import AdminStateCard from "../../components/admin/AdminStateCard";
 import { formatCurrency } from "../../lib/formatCurrency";
 import { fetchAdminProducts, deleteProduct } from "../../services/supabase/admin/adminProducts";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useToastStore } from "../../components/ui/Toast";
+import { getProductName } from "../../lib/localizationHelpers";
 
 export default function AdminProducts() {
-  const { t } = useTranslation(["admin", "common"]);
+  const { t, i18n } = useTranslation(["admin", "common"]);
   const [products, setProducts] = useState(null);
-  const [view, setView] = useState("table"); // 'table' | 'grid'
+  const [view, setView] = useState("table");
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const showToast = useToastStore((s) => s.showToast);
   const debouncedSearch = useDebouncedValue(search, 300);
 
-  async function load() {
-    const res = await fetchAdminProducts();
-    setProducts(res.data);
-  }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchAdminProducts({ search: debouncedSearch });
+      setProducts(res.data || []);
+    } catch (err) {
+      setError(err.message || t("common.error"));
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, t]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   async function handleDelete(id) {
-    if (!window.confirm(t("products.deleteConfirm"))) return;
-    await deleteProduct(id);
-    load();
+    setPendingDeleteId(id);
+    setConfirmOpen(true);
   }
 
-  const filtered = products
-    ? products.filter((p) =>
-        !debouncedSearch ||
-        p.name?.fr?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-        p.sku?.toLowerCase().includes(debouncedSearch.toLowerCase())
-      )
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      await deleteProduct(pendingDeleteId);
+      showToast(t("products.deleted"));
+      await load();
+    } catch (err) {
+      showToast(err.message || t("products.deleteFailed"));
+    } finally {
+      setDeleting(false);
+      setConfirmOpen(false);
+      setPendingDeleteId(null);
+    }
+  }
+
+  const filtered = Array.isArray(products)
+    ? products.filter((p) => {
+        if (!debouncedSearch) return true;
+        const term = debouncedSearch.toLowerCase();
+        return getProductName(p, i18n.language).toLowerCase().includes(term) || (p.sku || "").toLowerCase().includes(term);
+      })
     : [];
 
-  if (!products) return <div className="flex justify-center py-20"><Spinner /></div>;
+  if (loading) return <AdminStateCard state="loading" title={t("common.loading")} description={t("products.loading")} />;
+  if (error) return <AdminStateCard state="error" title={t("common.error")} description={error} actionLabel={t("common.retry")} onAction={load} />;
 
   return (
     <div className="space-y-5">
@@ -83,14 +117,18 @@ export default function AdminProducts() {
         <span className="text-sm text-muted dark:text-white/40">{filtered.length} {t("products.items")}</span>
       </div>
 
+      {filtered.length === 0 ? (
+        <AdminStateCard state="empty" title={t("common.noResults")} description={t("products.empty")} onAction={load} actionLabel={t("common.refresh")} />
+      ) : null}
+
       {/* Grid view */}
-      {view === "grid" && (
+      {view === "grid" && filtered.length > 0 && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filtered.map((product) => (
             <div key={product.id} className="group overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_8px_24px_rgba(124, 58, 237,0.15)] dark:bg-gray-900 dark:border dark:border-white/10">
               <div className="relative aspect-square overflow-hidden bg-gray-light dark:bg-white/5">
                 {product.primary_image ? (
-                  <img src={product.primary_image} alt={product.name?.fr} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <img src={product.primary_image} alt={getProductName(product, i18n.language)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-muted">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-10 w-10 opacity-30"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -109,7 +147,7 @@ export default function AdminProducts() {
                 )}
               </div>
               <div className="p-3">
-                <p className="truncate text-sm font-medium text-ink dark:text-white">{product.name?.fr}</p>
+                <p className="truncate text-sm font-medium text-ink dark:text-white">{getProductName(product, i18n.language)}</p>
                 <div className="mt-1 flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#D4AF37]">{formatCurrency(product.price)}</span>
                   <span className={`text-xs ${product.stock_quantity <= 0 ? "text-red-500" : product.stock_quantity <= 5 ? "text-orange-500" : "text-muted dark:text-white/40"}`}>
@@ -123,7 +161,7 @@ export default function AdminProducts() {
       )}
 
       {/* Table view */}
-      {view === "table" && (
+      {view === "table" && filtered.length > 0 && (
         <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -146,7 +184,7 @@ export default function AdminProducts() {
                         ) : (
                           <div className="h-10 w-10 rounded-xl bg-gray-light dark:bg-white/10" />
                         )}
-                        <span className="font-medium text-ink dark:text-white">{product.name?.fr}</span>
+                        <span className="font-medium text-ink dark:text-white">{getProductName(product, i18n.language)}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3 font-semibold text-[#D4AF37]">{formatCurrency(product.price)}</td>
@@ -180,6 +218,17 @@ export default function AdminProducts() {
           </div>
         </div>
       )}
+
+      <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-ink dark:text-white">{t("products.deleteConfirmTitle")}</h3>
+          <p className="text-sm text-muted">{t("products.deleteConfirm")}</p>
+          <div className="flex justify-end gap-3">
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>{t("common.cancel")}</Button>
+            <Button variant="danger" isLoading={deleting} onClick={confirmDelete}>{t("common.delete")}</Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

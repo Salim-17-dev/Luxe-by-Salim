@@ -22,6 +22,7 @@ import { useToastStore } from "../components/ui/Toast";
 import { useUiStore } from "../features/ui/uiStore";
 import { buildProductInquiryLink } from "../services/whatsapp";
 import { PRODUCT_COLORS } from "../lib/constants";
+import { getProductName, getProductDescription, getCategoryName } from "../lib/localizationHelpers";
 
 export default function ProductDetails() {
   const { slug } = useParams();
@@ -52,7 +53,7 @@ export default function ProductDetails() {
       });
     fetchProducts({ featured: true, per_page: 8 }).then((res) => setTrending(res.data)).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, i18n.language]);
+  }, [slug]);
 
   if (isLoading) {
     return (
@@ -68,6 +69,9 @@ export default function ProductDetails() {
 
   const { product, related, complete_your_look: completeYourLook } = data;
   const isLowStock = !product.is_out_of_stock && product.is_low_stock;
+  const productName = getProductName(product, i18n.language);
+  const productDescription = getProductDescription(product, i18n.language);
+  const categoryName = getCategoryName(product.category, i18n.language);
 
   function handleAddToCart() {
     addItem(product, quantity);
@@ -77,14 +81,14 @@ export default function ProductDetails() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 pb-24 sm:px-6 lg:px-8 md:pb-10">
-      <Seo title={product.name} description={product.description?.slice(0, 150)} />
+      <Seo title={productName} description={productDescription.slice(0, 150)} />
 
       <div className="grid gap-10 md:grid-cols-2">
         <ProductGallery images={product.images} />
 
         <div>
           <Link to={`/?categorie=${product.category_id}`} className="text-sm text-violet-dark hover:underline">
-            {product.category?.name}
+            {categoryName}
           </Link>
 
           {(product.is_trending || product.labels?.length > 0) && (
@@ -96,10 +100,10 @@ export default function ProductDetails() {
             </div>
           )}
 
-          <h1 className="mb-3 mt-2 font-display text-3xl font-semibold text-ink">{product.name}</h1>
+          <h1 className="mb-3 mt-2 font-display text-3xl font-semibold text-ink">{productName}</h1>
           <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="lg" />
 
-          <p className="my-6 leading-relaxed text-ink/70">{product.description}</p>
+          <p className="my-6 leading-relaxed text-ink/70">{productDescription}</p>
 
           {product.color && PRODUCT_COLORS[product.color] && (
             <div className="mb-4 flex items-center gap-2">

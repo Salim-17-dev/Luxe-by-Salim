@@ -7,6 +7,7 @@ export default function InstagramGallery() {
   const [data, setData] = useState(null);
 
   useEffect(() => {
+    // Only fetch once on component mount
     fetchInstagramGallery().then(setData);
   }, []);
 

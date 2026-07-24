@@ -1,12 +1,23 @@
 import { useTranslation } from "react-i18next";
+import { useRef } from "react";
 
 export default function ImageUploader({ images = [], onUpload, onDelete }) {
   const { t } = useTranslation("admin");
+  const inputRef = useRef(null);
 
   function handleFileChange(e) {
-    if (e.target.files?.length) {
-      onUpload(e.target.files);
-      e.target.value = "";
+    const filesArr = e.target.files ? Array.from(e.target.files) : [];
+    if (filesArr.length) {
+      if (typeof onUpload === "function") {
+        onUpload(filesArr);
+      }
+      // Clear the input so the same file can be re-selected later
+      try {
+        if (inputRef.current) inputRef.current.value = null;
+        else e.target.value = "";
+      } catch (err) {
+        e.target.value = "";
+      }
     }
   }
 
@@ -32,7 +43,7 @@ export default function ImageUploader({ images = [], onUpload, onDelete }) {
 
       <label className="inline-block cursor-pointer rounded-xl border border-dashed border-gray-mid px-4 py-2 text-sm text-ink/70 hover:border-violet hover:text-violet">
         {t("products.uploadImages")}
-        <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileChange} />
+        <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileChange} />
       </label>
     </div>
   );

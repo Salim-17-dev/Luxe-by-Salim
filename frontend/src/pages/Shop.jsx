@@ -51,8 +51,9 @@ export default function Shop() {
   );
 
   useEffect(() => {
+    // Only fetch categories once on mount
     fetchCategories().then((res) => setCategories(res.data));
-  }, [i18n.language]);
+  }, []);
 
   const hasActiveFilters = Boolean(
     filters.category_id || filters.min_price || filters.max_price || filters.color || filters.availability || searchParams.get("recherche")
@@ -68,8 +69,7 @@ export default function Shop() {
     ]).then(([featured, trending, newArrivals, bestSellers]) => {
       setCollections({ featured: featured.data, trending: trending.data, newArrivals: newArrivals.data, bestSellers: bestSellers.data });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasActiveFilters, i18n.language]);
+  }, [hasActiveFilters]);
 
   useEffect(() => {
     updateParams({ recherche: debouncedSearch || null });
@@ -100,7 +100,7 @@ export default function Shop() {
         setIsLoading(false);
       });
     return () => { cancelled = true; };
-  }, [filters, sort, searchParams, i18n.language]);
+  }, [filters, sort, searchParams]);
 
   function handleFilterChange(next) {
     updateParams({

@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoDeliveryEstimates } from "./demoData";
 
 export async function fetchDeliveryEstimates() {
   const { data, error } = await supabase
@@ -7,9 +8,9 @@ export async function fetchDeliveryEstimates() {
     .eq("is_active", true)
     .order("created_at", { ascending: true });
 
-  if (error) {
-    console.error("[fetchDeliveryEstimates] error:", error.message);
-    return { data: [] };
+  if (error || !data || data.length === 0) {
+    console.info("[fetchDeliveryEstimates] falling back to demo data:", error?.message || "No delivery estimates");
+    return { data: demoDeliveryEstimates };
   }
 
   const mapped = (data || []).map((row) => ({

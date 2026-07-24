@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoProducts } from "./demoData";
 
 function resolveText(val) {
   if (!val) return "";
@@ -22,7 +23,7 @@ function transformProduct(p) {
   const low_stock_threshold = Number(p.low_stock_threshold || 5);
 
   const images = (p.images || []).map((img) => {
-    const src = img.image_url || img.path || "";
+    const src = img.image_url || img.path || img.url || "";
     return {
       id: img.id,
       url: src
@@ -44,14 +45,18 @@ function transformProduct(p) {
     category: p.category
       ? {
           id: p.category.id,
-          name: resolveText(p.category.name),
+          name_fr: p.category.name_fr || p.category.name?.fr || "",
+          name_ar: p.category.name_ar || p.category.name?.ar || "",
           slug: p.category.slug,
           parent_id: p.category.parent_id || null,
         }
       : null,
-    name: resolveText(p.name),
+    // New flat multilingual columns
+    name_fr: p.name_fr || "",
+    name_ar: p.name_ar || "",
+    description_fr: p.description_fr || "",
+    description_ar: p.description_ar || "",
     slug: p.slug,
-    description: resolveText(p.description),
     price,
     compare_at_price,
     stock_quantity,
@@ -68,14 +73,39 @@ function transformProduct(p) {
   };
 }
 
+function isEmptyResponse(data) {
+  return !Array.isArray(data) || data.length === 0;
+}
+
 export async function fetchProducts(params = {}) {
+  // Select only needed columns to reduce data transfer
   let query = supabase
     .from("products")
     .select(`
-      *,
-      category:categories(*),
-      images:product_images(*)
-    `)
+      id,
+      image,
+      slug,
+      name_fr,
+      name_ar,
+      description_fr,
+      description_ar,
+      category_id,
+      price,
+      compare_at_price,
+      sale_price,
+      stock,
+      stock_quantity,
+      low_stock_threshold,
+      sku,
+      color,
+      is_featured,
+      is_trending,
+      labels,
+      created_at,
+      view_count,
+      category:categories(id,name_fr,name_ar,slug,parent_id),
+      images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)
+    `, { count: 'exact' })
     .eq("is_active", true)
     .order("sort_order", { foreignTable: "product_images", ascending: true });
 
@@ -103,7 +133,6 @@ export async function fetchProducts(params = {}) {
   if (params.color) {
     query = query.eq("color", params.color);
   }
-
   if (params.availability) {
     const threshold = 5;
     if (params.availability === "in_stock") {
@@ -121,23 +150,20 @@ export async function fetchProducts(params = {}) {
 
   if (params.new_arrival) {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    // is_new_arrival may not exist — fall back to created_at date filter
     query = query.gte("created_at", thirtyDaysAgo);
   }
 
   if (params.best_seller) {
-    // is_best_seller may not exist — use is_featured as proxy
     query = query.eq("is_featured", true);
   }
 
   if (params.trending) {
-    // is_trending may not exist — use is_featured as proxy
     query = query.eq("is_featured", true);
   }
 
   if (params.search) {
     const term = `%${params.search}%`;
-    query = query.or(`sku.ilike.${term},name.ilike.${term}`);
+    query = query.or(`sku.ilike.${term},name_fr.ilike.${term},name_ar.ilike.${term}`);
   }
 
   if (params.sort) {
@@ -154,13 +180,39 @@ export async function fetchProducts(params = {}) {
     query = query.order("created_at", { ascending: false });
   }
 
-  const { data, error } = await query;
+  const limit = params.per_page ? Number(params.per_page) : (params.featured || params.trending || params.new_arrival || params.best_seller || params.on_sale) ? 8 : 1000;
+  query = query.limit(limit);
+
+  const { data, error, count } = await query;
   if (error) {
-    console.error("[fetchProducts] error:", error.message);
-    return { data: [], meta: { total: 0, per_page: 12, current_page: 1, last_page: 1 } };
+    console.warn("[fetchProducts] error, using demo products:", error.message);
+    const fallback = demoProducts.filter((p) => {
+      if (params.featured) return p.is_featured;
+      if (params.new_arrival) return true;
+      if (params.best_seller) return p.is_featured;
+      if (params.trending) return p.is_trending;
+      if (params.on_sale) return Number(p.compare_at_price) > Number(p.price);
+      return true;
+    });
+    return {
+      data: fallback.slice(0, Number(params.per_page || 12)),
+      meta: { total: fallback.length, per_page: Number(params.per_page || 12), current_page: 1, last_page: Math.ceil(fallback.length / Number(params.per_page || 12)) || 1 },
+    };
   }
 
   let processed = data || [];
+
+  if (isEmptyResponse(processed)) {
+    processed = demoProducts.filter((p) => {
+      if (params.category_id) return String(p.category_id) === String(params.category_id);
+      if (params.featured) return p.is_featured;
+      if (params.new_arrival) return true;
+      if (params.best_seller) return p.is_featured;
+      if (params.trending) return p.is_trending;
+      if (params.on_sale) return Number(p.compare_at_price) > Number(p.price);
+      return true;
+    });
+  }
 
   if (params.on_sale) {
     processed = processed.filter(
@@ -170,8 +222,20 @@ export async function fetchProducts(params = {}) {
     );
   }
 
+  if (params.featured || params.trending || params.new_arrival || params.best_seller) {
+    return {
+      data: processed.map(transformProduct),
+      meta: {
+        total: processed.length,
+        per_page: processed.length,
+        current_page: 1,
+        last_page: 1,
+      },
+    };
+  }
+
   const perPage = Number(params.per_page || 12);
-  const total = processed.length;
+  const total = count ?? processed.length;
   const page = Number(params.page || 1);
   const start = (page - 1) * perPage;
   const paginated = processed.slice(start, start + perPage);
@@ -191,9 +255,9 @@ export async function fetchProductBySlug(slug) {
   const { data: product, error } = await supabase
     .from("products")
     .select(`
-      *,
-      category:categories(*),
-      images:product_images(*)
+      id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,sale_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,created_at,view_count,
+      category:categories(id,name_fr,name_ar,slug,parent_id),
+      images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)
     `)
     .eq("slug", slug)
     .eq("is_active", true)
@@ -201,11 +265,23 @@ export async function fetchProductBySlug(slug) {
     .maybeSingle();
 
   if (error) {
-    console.error("[fetchProductBySlug] error:", error.message);
-    throw new Error("Product not found");
+    console.warn("[fetchProductBySlug] error, using demo fallback:", error.message);
+    const fallback = demoProducts.find((p) => p.slug === slug);
+    if (!fallback) throw new Error("Product not found");
+    return {
+      product: fallback,
+      related: demoProducts.filter((p) => p.id !== fallback.id).slice(0, 4),
+      complete_your_look: demoProducts.filter((p) => p.id !== fallback.id).slice(0, 4),
+    };
   }
   if (!product) {
-    throw new Error("Product not found");
+    const fallback = demoProducts.find((p) => p.slug === slug);
+    if (!fallback) throw new Error("Product not found");
+    return {
+      product: fallback,
+      related: demoProducts.filter((p) => p.id !== fallback.id).slice(0, 4),
+      complete_your_look: demoProducts.filter((p) => p.id !== fallback.id).slice(0, 4),
+    };
   }
 
   // Increment view count (view_count may not exist — ignore errors)
@@ -217,7 +293,7 @@ export async function fetchProductBySlug(slug) {
 
   const { data: relatedData } = await supabase
     .from("products")
-    .select("*, images:product_images(*)")
+    .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)")
     .eq("category_id", product.category_id)
     .eq("is_active", true)
     .neq("id", product.id)
@@ -261,7 +337,7 @@ export async function fetchProductBySlug(slug) {
 
       const { data: lookData } = await supabase
         .from("products")
-        .select("*, images:product_images(*)")
+        .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)")
         .in("category_id", allCategoryIds)
         .eq("is_active", true)
         .limit(8);

@@ -3,21 +3,23 @@ import { useTranslation } from "react-i18next";
 import PriceTag from "../ui/PriceTag";
 import QuantityStepper from "../ui/QuantityStepper";
 import { useCartStore } from "../../features/cart/cartStore";
+import { getProductName } from "../../lib/localizationHelpers";
 
 export default function CartItemRow({ item }) {
-  const { t } = useTranslation("cart");
+  const { t, i18n } = useTranslation("cart");
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
+  const itemName = getProductName(item, i18n.language);
 
   return (
     <div className="flex items-center gap-4 border-b border-gray-light py-4 last:border-0">
       <Link to={`/produit/${item.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gray-light">
-        {item.image && <img src={item.image} alt="" className="h-full w-full object-cover" />}
+        {item.image && <img src={item.image} alt={itemName} className="h-full w-full object-cover" />}
       </Link>
 
       <div className="min-w-0 flex-1">
         <Link to={`/produit/${item.slug}`} className="block truncate font-medium text-ink hover:text-violet">
-          {item.name}
+          {itemName}
         </Link>
         <div className="mt-1">
           <PriceTag price={item.price} />

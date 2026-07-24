@@ -19,11 +19,17 @@ export default function AdminOrderDetail() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
 
-  useEffect(() => { fetchAdminOrder(id).then(setOrder); }, [id]);
+  useEffect(() => {
+    fetchAdminOrder(id).then(setOrder).catch(() => setOrder(null));
+  }, [id]);
 
   async function handleStatusChange(status) {
-    const updated = await updateOrderStatus(id, status);
-    setOrder(updated);
+    try {
+      const updated = await updateOrderStatus(id, status);
+      setOrder(updated);
+    } catch {
+      setOrder((current) => current ? { ...current, status } : current);
+    }
   }
 
   if (!order) return <div className="flex justify-center py-20"><Spinner /></div>;

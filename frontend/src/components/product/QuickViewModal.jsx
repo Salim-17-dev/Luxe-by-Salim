@@ -8,9 +8,10 @@ import Button from "../ui/Button";
 import { useCartStore } from "../../features/cart/cartStore";
 import { useToastStore } from "../ui/Toast";
 import { useUiStore } from "../../features/ui/uiStore";
+import { getProductName, getProductDescription } from "../../lib/localizationHelpers";
 
 export default function QuickViewModal({ product, isOpen, onClose }) {
-  const { t } = useTranslation(["product", "common"]);
+  const { t, i18n } = useTranslation(["product", "common"]);
   const [quantity, setQuantity] = useState(1);
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useToastStore((s) => s.showToast);
@@ -25,6 +26,9 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
     openCart();
   }
 
+  const productName = getProductName(product, i18n.language);
+  const productDescription = getProductDescription(product, i18n.language);
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} className="max-w-3xl">
       <button
@@ -38,16 +42,19 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="aspect-square overflow-hidden rounded-[18px] bg-gray-light">
           {product.primary_image && (
-            <img src={product.primary_image} alt={product.name} className="h-full w-full object-cover" />
+            <img src={product.primary_image} alt={productName} className="h-full w-full object-cover" />
           )}
         </div>
 
         <div className="flex flex-col">
-          <h3 className="mb-2 font-display text-2xl font-semibold text-ink">{product.name}</h3>
+          <h3 className="mb-2 font-display text-2xl font-semibold text-ink">{productName}</h3>
           <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="lg" />
 
-          {product.description && (
-            <p className="my-4 line-clamp-4 text-sm leading-relaxed text-ink/70">{product.description}</p>
+          {productDescription && (
+            <div className="mt-4">
+              <h4 className="mb-2 font-medium text-ink">{t("description")}</h4>
+              <p className="my-4 line-clamp-4 text-sm leading-relaxed text-ink/70">{productDescription}</p>
+            </div>
           )}
 
           <div className="mb-5 mt-auto">

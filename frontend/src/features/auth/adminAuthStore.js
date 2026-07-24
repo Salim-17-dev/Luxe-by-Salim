@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { supabase } from "../../lib/supabaseClient";
+import { clearLocalAdminSession, getLocalAdminSession, setLocalAdminSession } from "../../lib/supabaseRuntime";
 import { fetchMe, login as loginRequest, logout as logoutRequest } from "../../services/supabase/admin/adminAuth";
 
 function mapAdmin(user) {
@@ -7,7 +8,8 @@ function mapAdmin(user) {
   return {
     id: user.id,
     email: user.email,
-    name: user.user_metadata?.name || "BELLA LUXE Admin",
+    // user_metadata exists on raw Supabase user; `name` exists on already-normalized objects
+    name: user.user_metadata?.name || user.name || "Bella Check Admin",
   };
 }
 
@@ -21,7 +23,9 @@ export const useAdminAuthStore = create((set) => ({
     try {
       const admin = await fetchMe();
       set({ admin, isAuthenticated: true, isLoading: false });
+      setLocalAdminSession(admin);
     } catch {
+      clearLocalAdminSession();
       set({ admin: null, isAuthenticated: false, isLoading: false });
     }
 
@@ -39,11 +43,14 @@ export const useAdminAuthStore = create((set) => ({
 
   login: async (email, password) => {
     const admin = await loginRequest(email, password);
-    set({ admin, isAuthenticated: true, isLoading: false });
+    const mapped = mapAdmin(admin);
+    set({ admin: mapped, isAuthenticated: true, isLoading: false });
+    setLocalAdminSession({ ...mapped, password });
   },
 
   logout: async () => {
     await logoutRequest();
+    clearLocalAdminSession();
     set({ admin: null, isAuthenticated: false, isLoading: false });
   },
 }));

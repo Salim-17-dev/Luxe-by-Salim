@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -10,9 +10,10 @@ import { useCartStore } from "../../features/cart/cartStore";
 import { useToastStore } from "../ui/Toast";
 import { useUiStore } from "../../features/ui/uiStore";
 import QuickViewModal from "./QuickViewModal";
+import { getProductName } from "../../lib/localizationHelpers";
 
-export default function ProductCard({ product }) {
-  const { t } = useTranslation(["product", "shop", "common"]);
+function ProductCardComponent({ product }) {
+  const { t, i18n } = useTranslation(["product", "shop", "common"]);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const isFavorite = useFavoritesStore((s) => s.isFavorite(product.id));
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
@@ -24,6 +25,8 @@ export default function ProductCard({ product }) {
     product.compare_at_price && product.compare_at_price > product.price
       ? Math.round(100 - (product.price / product.compare_at_price) * 100)
       : null;
+
+  const productName = getProductName(product, i18n.language);
 
   function handleAddToCart(e) {
     e.preventDefault();
@@ -44,7 +47,7 @@ export default function ProductCard({ product }) {
             {product.primary_image && (
               <img
                 src={product.primary_image}
-                alt={product.name}
+                alt={productName}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
@@ -124,7 +127,7 @@ export default function ProductCard({ product }) {
                 ))}
               </div>
             )}
-            <h3 className="mb-1 truncate font-medium text-ink">{product.name}</h3>
+            <h3 className="mb-1 truncate font-medium text-ink">{productName}</h3>
             <PriceTag price={product.price} compareAtPrice={product.compare_at_price} />
           </div>
         </Link>
@@ -134,6 +137,9 @@ export default function ProductCard({ product }) {
     </>
   );
 }
+
+const ProductCard = memo(ProductCardComponent);
+export default ProductCard;
 
 function HeartIcon({ filled }) {
   return (

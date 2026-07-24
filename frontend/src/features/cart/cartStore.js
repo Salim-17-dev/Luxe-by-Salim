@@ -21,13 +21,14 @@ export const useCartStore = create(
               ),
             };
           }
+          const name = product.name_fr || product.name_ar || (typeof product.name === "object" ? product.name?.fr || product.name?.ar || "" : product.name || "");
           return {
             items: [
               ...state.items,
               {
                 productId: product.id,
                 slug: product.slug,
-                name: product.name,
+                name,
                 price: product.price,
                 image: product.primary_image || product.images?.[0]?.path || null,
                 quantity,

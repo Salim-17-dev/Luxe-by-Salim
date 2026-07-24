@@ -56,12 +56,15 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <img src="/logo.png" alt="BELLA LUXE" className="h-9 w-9 object-contain rounded-full shadow-[0_2px_8px_rgba(212,175,55,0.25)]" />
-          <span className="font-display text-xl font-bold tracking-widest uppercase text-ink">
-            BELLA <span className="text-[#D4AF37]">LUXE</span>
-          </span>
+        <Link to="/" className="flex items-center">
+          <img
+            src="/logo.png"
+            alt="Bella Check"
+            style={{ height: 52, width: "auto", objectFit: "contain" }}
+          />
         </Link>
+
+
 
         <nav className="hidden items-center gap-8 lg:flex">
           {links.map((link) => (

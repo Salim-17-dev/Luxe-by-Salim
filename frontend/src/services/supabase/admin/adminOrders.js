@@ -33,25 +33,65 @@ export async function fetchAdminOrders(params = {}) {
 
   const { data, error } = await query;
   if (error) {
-    console.error("[fetchAdminOrders] error:", error.message);
-    return { data: [], meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 } };
+    throw error;
   }
 
-  const normalized = (data || []).map(normalizeOrder);
+  const responseData = applyOrderFilters(data || [], params);
+  const normalized = (responseData || []).map(normalizeOrder);
   const perPage = Number(params.per_page || 15);
   const total = normalized.length;
   const page = Number(params.page || 1);
   const start = (page - 1) * perPage;
+  const sliced = normalized.slice(start, start + perPage);
 
   return {
-    data: normalized.slice(start, start + perPage),
-    meta: { total, per_page: perPage, current_page: page, last_page: Math.ceil(total / perPage) || 1 },
+    data: sliced,
+    meta: {
+      total,
+      per_page: perPage,
+      current_page: page,
+      last_page: Math.ceil(total / perPage) || 1,
+      from: total === 0 ? 0 : start + 1,
+      to: start + sliced.length,
+    },
   };
 }
 
 export async function createAdminOrder(payload) {
   const { createOrderRecord } = await import("../orders.js");
   return createOrderRecord(payload);
+}
+
+function applyOrderFilters(orders, params) {
+  let filtered = Array.isArray(orders) ? [...orders] : [];
+  if (params.status) {
+    filtered = filtered.filter((order) => order.status === params.status);
+  }
+  if (params.search) {
+    const term = params.search.toLowerCase();
+    filtered = filtered.filter((order) =>
+      String(order.order_number).toLowerCase().includes(term) ||
+      String(order.customer_name).toLowerCase().includes(term) ||
+      String(order.customer_phone).toLowerCase().includes(term)
+    );
+  }
+  return filtered;
+}
+
+function buildOrderMeta(data, params) {
+  const perPage = Number(params.per_page || 15);
+  const total = data.length;
+  const page = Number(params.page || 1);
+  const start = (page - 1) * perPage;
+  const sliced = data.slice(start, start + perPage);
+  return {
+    total,
+    per_page: perPage,
+    current_page: page,
+    last_page: Math.ceil(total / perPage) || 1,
+    from: total === 0 ? 0 : start + 1,
+    to: start + sliced.length,
+  };
 }
 
 export async function fetchAdminOrder(id) {
@@ -61,8 +101,11 @@ export async function fetchAdminOrder(id) {
     .eq("id", id)
     .maybeSingle();
 
-  if (error) throw error;
-  return normalizeOrder(data);
+  if (error) {
+    throw error;
+  }
+
+  return data ? normalizeOrder(data) : null;
 }
 
 export async function updateOrderStatus(id, status) {
@@ -73,6 +116,9 @@ export async function updateOrderStatus(id, status) {
     .select("*, items:order_items(*)")
     .single();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
+
   return normalizeOrder(data);
 }

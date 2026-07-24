@@ -1,41 +1,58 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import Spinner from "../../components/ui/Spinner";
+import AdminStateCard from "../../components/admin/AdminStateCard";
+import { useToastStore } from "../../components/ui/Toast";
 import {
   fetchAdminContactMessages,
   markContactMessageRead,
 } from "../../services/supabase/admin/adminContactMessages";
 
 export default function AdminContactMessages() {
-  const { t } = useTranslation("admin");
-  const [messages, setMessages] = useState(null);
+  const { t } = useTranslation(["admin", "common"]);
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const showToast = useToastStore((s) => s.showToast);
 
-  async function load() {
-    setMessages(await fetchAdminContactMessages());
-  }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setMessages(await fetchAdminContactMessages());
+    } catch (err) {
+      setError(err.message || t("common:error"));
+      setMessages([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   async function handleMarkRead(id) {
-    await markContactMessageRead(id);
-    load();
-  }
-
-  if (!messages) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner />
-      </div>
-    );
+    try {
+      await markContactMessageRead(id);
+      showToast(t("messages.markedRead"));
+      await load();
+    } catch (err) {
+      showToast(err.message || t("messages.markReadFailed"));
+    }
   }
 
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl font-semibold text-ink dark:text-gray-100">{t("messages.title")}</h1>
 
-      <div className="space-y-3">
+      {loading ? (
+        <AdminStateCard state="loading" title={t("messages.loading")} description={t("common:loading")} />
+      ) : error ? (
+        <AdminStateCard state="error" title={t("messages.errorTitle")} description={error} actionLabel={t("common:retry")} onAction={load} />
+      ) : messages.length === 0 ? (
+        <AdminStateCard state="empty" title={t("common.noResults")} description={t("messages.empty")} onAction={load} actionLabel={t("common:refresh")} />
+      ) : (
+        <div className="space-y-3">
         {messages.map((message) => (
           <div
             key={message.id}
@@ -66,8 +83,8 @@ export default function AdminContactMessages() {
           </div>
         ))}
 
-        {messages.length === 0 && <p className="py-10 text-center text-ink/50 dark:text-gray-500">{t("common.noResults")}</p>}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

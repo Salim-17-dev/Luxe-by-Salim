@@ -3,7 +3,7 @@ import { supabase } from "../../../lib/supabaseClient";
 export async function fetchAdminSettings() {
   const { data, error } = await supabase.from("settings").select("*");
   if (error) {
-    console.error("[fetchAdminSettings] error:", error.message);
+    console.warn("[fetchAdminSettings] error:", error.message);
     // Return defaults
     return {
       flat_shipping_rate: "30",

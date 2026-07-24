@@ -11,6 +11,7 @@ import { createOrder } from "../services/supabase/orders";
 import { buildOrderConfirmationLink } from "../services/whatsapp";
 import { formatCurrency } from "../lib/formatCurrency";
 import { useShippingSettings } from "../hooks/useShippingSettings";
+import { getProductName } from "../lib/localizationHelpers";
 
 const initialForm = {
   customer_name: "",
@@ -21,7 +22,7 @@ const initialForm = {
 };
 
 export default function Checkout() {
-  const { t } = useTranslation(["checkout", "common"]);
+  const { t, i18n } = useTranslation(["checkout", "common"]);
   const items = useCartStore((s) => s.items);
   const promoCode = useCartStore((s) => s.promoCode);
   const subtotal = useCartStore((s) => s.subtotal());
@@ -36,7 +37,7 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   function handleChange(field) {
@@ -46,7 +47,7 @@ export default function Checkout() {
   async function handleSubmit(e) {
     e.preventDefault();
     setIsSubmitting(true);
-    setSubmitError(false);
+    setSubmitError("");
     setErrors({});
 
     try {
@@ -67,7 +68,7 @@ export default function Checkout() {
       if (err.response?.status === 422) {
         setErrors(err.response.data.errors || {});
       } else {
-        setSubmitError(true);
+        setSubmitError(err.message || "Une erreur est survenue lors de l'envoi de la commande.");
       }
     } finally {
       setIsSubmitting(false);
@@ -192,10 +193,10 @@ export default function Checkout() {
             {items.map((item) => (
               <li key={item.productId} className="flex items-center gap-3">
                 {item.image && (
-                  <img src={item.image} alt={item.name} className="h-12 w-12 rounded-xl object-cover" />
+                  <img src={item.image} alt={getProductName(item, i18n.language)} className="h-12 w-12 rounded-xl object-cover" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{item.name}</p>
+                  <p className="truncate text-sm font-medium text-ink">{getProductName(item, i18n.language)}</p>
                   <p className="text-xs text-muted">× {item.quantity}</p>
                 </div>
                 <span className="text-sm font-medium text-ink">{formatCurrency(item.price * item.quantity)}</span>

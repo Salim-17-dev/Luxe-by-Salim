@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import AdminStateCard from "../../components/admin/AdminStateCard";
 import { fetchAdminSettings, updateAdminSettings } from "../../services/supabase/admin/adminSettings";
 import { useToastStore } from "../../components/ui/Toast";
 
@@ -9,11 +10,26 @@ export default function AdminSettings() {
   const { t } = useTranslation(["admin", "common"]);
   const [form, setForm] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const showToast = useToastStore((s) => s.showToast);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setForm(await fetchAdminSettings());
+    } catch (err) {
+      setError(err.message || t("common:error"));
+      setForm(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
   useEffect(() => {
-    fetchAdminSettings().then(setForm);
-  }, []);
+    void load();
+  }, [load]);
 
   function updateField(key, value) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -25,13 +41,16 @@ export default function AdminSettings() {
     try {
       const updated = await updateAdminSettings(form);
       setForm(updated);
-      showToast(t("products.saved"));
+      showToast(t("settings.saved"));
+    } catch (err) {
+      showToast(err.message || t("common:error"));
     } finally {
       setIsSaving(false);
     }
   }
 
-  if (!form) return null;
+  if (loading) return <AdminStateCard state="loading" title={t("settings.loading")} description={t("common:loading")} />;
+  if (error || !form) return <AdminStateCard state="error" title={t("settings.errorTitle")} description={error || t("settings.errorMessage")} actionLabel={t("common:retry")} onAction={load} />;
 
   return (
     <div className="mx-auto max-w-xl">

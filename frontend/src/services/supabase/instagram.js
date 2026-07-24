@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
+import { demoInstagramPosts } from "./demoData";
 
 export async function fetchInstagramGallery() {
   const profile_url =
@@ -10,9 +11,9 @@ export async function fetchInstagramGallery() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("[fetchInstagramGallery] error:", error.message);
-    return { profile_url, posts: [] };
+  if (error || !data || data.length === 0) {
+    console.info("[fetchInstagramGallery] falling back to demo data:", error?.message || "No instagram posts");
+    return { profile_url, posts: demoInstagramPosts.map((post) => ({ ...post, image_url: post.image_url, link_url: profile_url, caption: post.caption })) };
   }
 
   const posts = (data || []).map((post) => {

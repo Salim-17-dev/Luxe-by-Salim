@@ -25,24 +25,17 @@ export default function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
           {/* Brand */}
           <div>
-            <div className="mb-4 flex items-center gap-2.5">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                // style={{ backgroundColor: "#000", border: "1px solid rgba(212,175,55,0.4)" }}
-              >
-                <img
-                  src="/logo.png"
-                  alt="BELLA LUXE"
-                  className="h-8 w-8 object-contain rounded-full shadow-[0_2px_8px_rgba(212,175,55,0.2)]"
-                  onError={(e) => { e.currentTarget.style.display = "none"; }}
-                />
-              </div>
-              <span className="font-display text-lg font-bold tracking-widest uppercase text-ink">
-                BELLA <span style={{ color: "#D4AF37" }}>LUXE</span>
-              </span>
+            <div className="mb-4">
+              <img
+                src="/logo.png"
+                alt="Bella Check"
+                style={{ height: 44, width: "auto", objectFit: "contain" }}
+              />
             </div>
+
             <p className="text-sm leading-relaxed text-ink/60">{t("common:footer.about")}</p>
           </div>
+
 
           {/* Quick links */}
           <div>
@@ -95,7 +88,7 @@ export default function Footer() {
           className="mt-10 pt-6 text-center text-xs text-ink/40"
           style={{ borderTop: "1px solid rgba(212,175,55,0.15)" }}
         >
-          © {new Date().getFullYear()} BELLA LUXE — {t("common:footer.rights")}
+          © {new Date().getFullYear()} Bella Check — {t("common:footer.rights")}
         </div>
       </div>
     </footer>

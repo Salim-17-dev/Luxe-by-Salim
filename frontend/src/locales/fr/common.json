@@ -1,5 +1,5 @@
 {
-  "brand": "BELLA LUXE",
+  "brand": "Bella Check",
   "tagline": "L'élégance à chaque instant",
   "nav": {
     "home": "Accueil",
@@ -38,8 +38,14 @@
     "loading": "Chargement...",
     "backToShop": "Retour à la boutique"
   },
+  "error": "Une erreur est survenue.",
+  "retry": "Réessayer",
+  "refresh": "Actualiser",
+  "saved": "Enregistré avec succès.",
+  "created": "Créé avec succès.",
+  "deleted": "Supprimé avec succès.",
   "footer": {
-    "about": "BELLA LUXE propose des bijoux, sacs, lunettes et valises cabine élégants pour la femme marocaine moderne.",
+    "about": "Bella Check propose des bijoux, sacs, lunettes et valises cabine élégants pour la femme marocaine moderne.",
     "quickLinks": "Liens rapides",
     "followUs": "Suivez-nous",
     "newsletterTitle": "Restez informée",
