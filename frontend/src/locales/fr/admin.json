@@ -2,9 +2,9 @@
   "login": {
     "title": "Connexion administrateur",
     "welcome": "Bienvenue",
-    "subtitle": "Accédez à votre espace de gestion Bella Check",
+    "subtitle": "Accédez à votre espace de gestion Luxe by SaLim",
     "email": "E-mail",
-    "emailPlaceholder": "admin@bellacheck.ma",
+    "emailPlaceholder": "admin@luxebysalim.ma",
     "password": "Mot de passe",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",

@@ -28,7 +28,7 @@ export default function Footer() {
             <div className="mb-4">
               <img
                 src="/logo.png"
-                alt="Bella Check"
+                alt="Luxe by SaLim"
                 style={{ height: 44, width: "auto", objectFit: "contain" }}
               />
             </div>
@@ -88,7 +88,7 @@ export default function Footer() {
           className="mt-10 pt-6 text-center text-xs text-ink/40"
           style={{ borderTop: "1px solid rgba(212,175,55,0.15)" }}
         >
-          © {new Date().getFullYear()} Bella Check — {t("common:footer.rights")}
+          © {new Date().getFullYear()} Luxe by SaLim — {t("common:footer.rights")}
         </div>
       </div>
     </footer>

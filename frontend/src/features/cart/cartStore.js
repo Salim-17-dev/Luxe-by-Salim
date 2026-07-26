@@ -56,6 +56,6 @@ export const useCartStore = create(
 
       itemCount: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
     }),
-    { name: "bellaluxe-cart" }
+    { name: "bellacheck-cart" }
   )
 );

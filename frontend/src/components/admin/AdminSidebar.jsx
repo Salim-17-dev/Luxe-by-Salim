@@ -87,14 +87,14 @@ function SidebarContent({ t, collapsed, setCollapsed, mobileOpen, setMobileOpen,
           /* Mode réduit : icône carrée du logo SVG */
           <img
             src="/logo.png"
-            alt="Bella Check"
+            alt="Luxe by SaLim"
             style={{ height: 36, width: 36, objectFit: "contain" }}
           />
         ) : (
           /* Mode étendu : logo complet */
           <img
             src="/logo.png"
-            alt="Bella Check"
+            alt="Luxe by SaLim"
             style={{ height: 40, width: "auto", objectFit: "contain", maxWidth: 160 }}
           />
         )}

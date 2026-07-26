@@ -7,7 +7,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    storageKey: "bellaluxe-admin-auth",
+    storageKey: "bellacheck-admin-auth",
     detectSessionInUrl: false,
   },
 });

@@ -9,9 +9,9 @@ export async function fetchAdminSettings() {
       flat_shipping_rate: "30",
       free_shipping_threshold: "500",
       whatsapp_number: import.meta.env.VITE_WHATSAPP_NUMBER || "212600000000",
-      instagram_url: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/bella_luxe6",
-      facebook_url: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/bella.luxe",
-      tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@bella.luxe",
+      instagram_url: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma",
+      facebook_url: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/luxebysalim.ma",
+      tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@luxebysalim.ma",
     };
   }
 
@@ -26,9 +26,9 @@ export async function fetchAdminSettings() {
     flat_shipping_rate: "30",
     free_shipping_threshold: "500",
     whatsapp_number: import.meta.env.VITE_WHATSAPP_NUMBER || "212600000000",
-    instagram_url: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/bella_luxe6",
-    facebook_url: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/bella.luxe",
-    tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@bella.luxe",
+    instagram_url: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma",
+    facebook_url: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/luxebysalim.ma",
+    tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@luxebysalim.ma",
     ...mapped,
   };
 }

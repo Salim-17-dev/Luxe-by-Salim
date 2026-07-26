@@ -83,12 +83,12 @@ export default function AdminLogin() {
         </div>
       </div>
 
-      {/* ─── Logo Bella Check (SVG haute qualité) ─── */}
+      {/* ─── Logo Luxe by SaLim (SVG haute qualité) ─── */}
       <div className="relative z-10 mb-8 flex flex-col items-center">
         <div className="mb-5 flex items-center justify-center">
           <img
             src="/logo.png"
-            alt="Bella Check"
+            alt="Luxe by SaLim"
             width={160}
             height={160}
             style={{
@@ -296,7 +296,7 @@ export default function AdminLogin() {
 
       {/* ─── Pied de page ─── */}
       <p className="relative z-10 mt-8 text-center text-xs" style={{ color: "rgba(0,0,0,0.3)" }}>
-        © {new Date().getFullYear()} Bella Check — {t("admin:login.copyright")}
+        © {new Date().getFullYear()} Luxe by SaLim — {t("admin:login.copyright")}
       </p>
     </div>
   );

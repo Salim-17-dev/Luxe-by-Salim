@@ -1,4 +1,4 @@
-const LOCAL_PREFIX = "bellaluxe";
+const LOCAL_PREFIX = "bellacheck";
 
 function storageAvailable() {
   try {

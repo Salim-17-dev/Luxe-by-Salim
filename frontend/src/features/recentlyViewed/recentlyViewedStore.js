@@ -14,6 +14,6 @@ export const useRecentlyViewedStore = create(
           return { products: [product, ...withoutCurrent].slice(0, MAX_ITEMS) };
         }),
     }),
-    { name: "bellaluxe-recently-viewed" }
+    { name: "bellacheck-recently-viewed" }
   )
 );

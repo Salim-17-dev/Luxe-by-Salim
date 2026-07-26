@@ -3,7 +3,7 @@ import { demoInstagramPosts } from "./demoData";
 
 export async function fetchInstagramGallery() {
   const profile_url =
-    import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/bella_luxe6";
+    import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma";
 
   const { data, error } = await supabase
     .from("instagram_posts")

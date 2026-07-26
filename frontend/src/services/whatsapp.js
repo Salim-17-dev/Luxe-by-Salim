@@ -51,7 +51,7 @@ export function buildOrderConfirmationLink(order) {
   const message =
     lang === "ar"
       ? [
-          "مرحبًا، لقد قمت للتو بطلب على Bella Check.",
+          "مرحبًا، لقد قمت للتو بطلب على Luxe by SaLim.",
           `رقم الطلب: ${order.order_number}`,
           `الاسم: ${order.customer_name}`,
           `الهاتف: ${order.customer_phone}`,
@@ -65,7 +65,7 @@ export function buildOrderConfirmationLink(order) {
           "يرجى تأكيد طلبي. شكرًا لكم.",
           ].join("\n")
       : [
-          "Bonjour, je viens de passer une commande sur Bella Check.",
+          "Bonjour, je viens de passer une commande sur Luxe by SaLim.",
           `N° de commande : ${order.order_number}`,
           `Nom : ${order.customer_name}`,
           `Téléphone : ${order.customer_phone}`,

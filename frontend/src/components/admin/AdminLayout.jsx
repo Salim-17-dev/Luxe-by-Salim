@@ -10,7 +10,7 @@ export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
-    try { return localStorage.getItem("bellaluxe_admin_dark") === "true"; } catch { return false; }
+    try { return localStorage.getItem("bellacheck_admin_dark") === "true"; } catch { return false; }
   });
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function AdminLayout() {
     } else {
       root.classList.remove("dark");
     }
-    try { localStorage.setItem("bellaluxe_admin_dark", String(darkMode)); } catch {}
+    try { localStorage.setItem("bellacheck_admin_dark", String(darkMode)); } catch {}
   }, [darkMode]);
 
   return (

@@ -6,7 +6,7 @@ function normalizeUser(user) {
   return {
     id: user.id,
     email: user.email,
-    name: user.user_metadata?.name || user.name || "Bella Check Admin",
+    name: user.user_metadata?.name || user.name || "Luxe by SaLim Admin",
   };
 }
 
@@ -33,7 +33,7 @@ export async function login(email, password) {
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name: "Bella Check Admin" } },
+      options: { data: { name: "Luxe by SaLim Admin" } },
     });
 
     if (!signUpError && signUpData?.user) {

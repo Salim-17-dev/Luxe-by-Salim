@@ -154,8 +154,8 @@ export const demoBanners = [
 ];
 
 export const demoPromoCodes = [
-  { code: 'BELLA10', type: 'percentage', value: 10, min_order_amount: 0 },
-  { code: 'BELLA20', type: 'percentage', value: 20, min_order_amount: 0 },
+  { code: 'CHECK10', type: 'percentage', value: 10, min_order_amount: 0 },
+  { code: 'CHECK20', type: 'percentage', value: 20, min_order_amount: 0 },
   { code: 'WELCOME', type: 'percentage', value: 15, min_order_amount: 0 },
 ];
 
@@ -248,5 +248,5 @@ export const demoSettings = {
   flat_shipping_rate: '30',
   free_shipping_threshold: '500',
   whatsapp_number: '212600000000',
-  instagram_url: 'https://www.instagram.com/bella_luxe6',
+  instagram_url: 'https://www.instagram.com/luxebysalim.ma',
 };

@@ -1,9 +1,9 @@
 export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "212600000000";
 
 export const SOCIAL_LINKS = {
-  instagram: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/bella_luxe6",
-  facebook: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/bella.luxe",
-  tiktok: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@bella.luxe",
+  instagram: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma",
+  facebook: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/luxebysalim.ma",
+  tiktok: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@luxebysalim.ma",
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
 };
 

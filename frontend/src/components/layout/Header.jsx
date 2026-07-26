@@ -59,7 +59,7 @@ export default function Header() {
         <Link to="/" className="flex items-center">
           <img
             src="/logo.png"
-            alt="Bella Check"
+            alt="Luxe by SaLim"
             style={{ height: 52, width: "auto", objectFit: "contain" }}
           />
         </Link>

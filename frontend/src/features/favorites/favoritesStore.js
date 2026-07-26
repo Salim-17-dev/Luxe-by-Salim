@@ -23,6 +23,6 @@ export const useFavoritesStore = create(
 
       clearFavorites: () => set({ products: [] }),
     }),
-    { name: "bellaluxe-favorites" }
+    { name: "bellacheck-favorites" }
   )
 );

@@ -9,7 +9,7 @@ function mapAdmin(user) {
     id: user.id,
     email: user.email,
     // user_metadata exists on raw Supabase user; `name` exists on already-normalized objects
-    name: user.user_metadata?.name || user.name || "Bella Check Admin",
+    name: user.user_metadata?.name || user.name || "Luxe by SaLim Admin",
   };
 }
 
