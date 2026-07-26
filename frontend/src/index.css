@@ -70,6 +70,45 @@ html[lang="ar"] h4 {
   flex-direction: column;
 }
 
+/* Header brand: kept on one line and scaled down gracefully on compact screens. */
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-inline-start: clamp(0.4rem, 1vw, 0.8rem);
+  color: #0F5C5C;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 2.2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.075em;
+  white-space: nowrap;
+  text-rendering: optimizeLegibility;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.brand-title > span {
+  margin-inline-end: 0.28em;
+  color: #D4AF37;
+}
+
+.group:hover .brand-title {
+  color: #083f3f;
+  transform: translateY(-1px);
+}
+
+@media (min-width: 640px) {
+  .brand-title {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .brand-title {
+    font-size: 1.5rem;
+  }
+}
+
 /* Reusable premium surface treatments */
 .glass-panel {
   background: color-mix(in srgb, var(--color-white) 70%, transparent);

@@ -60,6 +60,18 @@ function syncLocalProduct(product) {
   return product;
 }
 
+async function getProductUpdateSession() {
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    const err = new Error("notAuthenticated");
+    err.code = "not_authenticated";
+    throw err;
+  }
+
+  return user;
+}
+
 async function setProductPrimaryImage(productId, imageUrl) {
   const { data, error } = await supabase.from("products").update({ image: imageUrl || null }).eq("id", productId).select("id,image").maybeSingle();
   if (error) {
@@ -269,6 +281,8 @@ export async function createProduct(payload) {
 
 export async function updateProduct(id, payload) {
   try {
+    await getProductUpdateSession();
+
     const updateData = {
       category_id: payload.category_id || null,
       name_fr: payload.name_fr || "",
@@ -303,6 +317,10 @@ export async function updateProduct(id, payload) {
     if (error) throw error;
     return transformProduct(data);
   } catch (error) {
+    // A product loaded from Supabase must never look saved when its remote
+    // update was rejected (for example because its access token is missing).
+    if (!String(id).startsWith("product-")) throw error;
+
     const existing = getLocalProductById(id) || {};
     const updated = {
       ...existing,

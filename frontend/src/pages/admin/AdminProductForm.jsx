@@ -7,7 +7,6 @@ import Select from "../../components/ui/Select";
 import Button from "../../components/ui/Button";
 import ImageUploader from "../../components/admin/ImageUploader";
 import { useToastStore } from "../../components/ui/Toast";
-import { supabase } from "../../lib/supabaseClient";
 import { PRODUCT_COLORS } from "../../lib/constants";
 import { fetchAdminCategories } from "../../services/supabase/admin/adminCategories";
 import {
@@ -89,14 +88,6 @@ export default function AdminProductForm() {
     };
 
     try {
-      const { data: sessionData } = await supabase.auth.getUser();
-      const user = sessionData?.user || null;
-      if (!user) {
-        showToast(t("common:notAuthenticated") || "You must be signed in to perform this action.");
-        setIsSaving(false);
-        return;
-      }
-
       if (isEditing) {
         await updateProduct(id, payload);
         if (filesToUpload.length > 0) {

@@ -56,12 +56,15 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center">
+        <Link to="/" className="group flex items-center">
           <img
             src="/logo.png"
             alt="Luxe by SaLim"
             style={{ height: 52, width: "auto", objectFit: "contain" }}
           />
+          <span className="brand-title" aria-label="Luxe by SaLim">
+            <span>Luxe</span> by SaLim
+          </span>
         </Link>
 
 

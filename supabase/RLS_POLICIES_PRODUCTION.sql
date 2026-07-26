@@ -7,6 +7,36 @@
 -- Solution: Allow all authenticated users (and fix admin auth separately)
 
 -- ============================================================================
+-- 0. CATEGORIES TABLE - Allow the storefront and admin list to read categories
+-- ============================================================================
+-- The categories endpoint is consumed before any optional admin session is
+-- available. With RLS enabled and no SELECT policy, PostgREST returns a 200
+-- response with an empty array, even when the table contains rows.
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "categories_select_public" ON public.categories;
+DROP POLICY IF EXISTS "categories_insert_authenticated" ON public.categories;
+DROP POLICY IF EXISTS "categories_update_authenticated" ON public.categories;
+DROP POLICY IF EXISTS "categories_delete_authenticated" ON public.categories;
+
+CREATE POLICY "categories_select_public" ON public.categories
+  FOR SELECT
+  USING (true);
+
+CREATE POLICY "categories_insert_authenticated" ON public.categories
+  FOR INSERT
+  WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "categories_update_authenticated" ON public.categories
+  FOR UPDATE
+  USING (auth.role() = 'authenticated')
+  WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "categories_delete_authenticated" ON public.categories
+  FOR DELETE
+  USING (auth.role() = 'authenticated');
+
+-- ============================================================================
 -- 1. PRODUCTS TABLE - Fix RLS for admin/storefront operations
 -- ============================================================================
 
