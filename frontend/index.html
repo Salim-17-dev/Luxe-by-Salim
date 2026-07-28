@@ -6,6 +6,121 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Luxe by SaLim - Bijoux inoxydables, maquillage et parfums de qualité premium." />
     <title>Luxe by SaLim</title>
+
+    <!-- ============================================================
+         SYSTÈME GLOBAL DE COLLECTE DES ERREURS CONSOLE
+         Doit rester en premier dans <head> pour capturer toutes les
+         erreurs, y compris celles survenant pendant l'initialisation.
+         ============================================================ -->
+    <script>
+      (function () {
+        'use strict';
+
+        // --- Objet global ---
+        window.ConsoleErrors = {
+          errors: []
+        };
+
+        // --- Compteur d'ID ---
+        var _nextId = 1;
+
+        // --- Fonction interne d'enregistrement ---
+        function _recordError(type, message, file, line, column, stack) {
+          window.ConsoleErrors.errors.push({
+            id:      _nextId++,
+            date:    new Date().toISOString(),
+            type:    type    || 'error',
+            message: message || '',
+            file:    file    || '',
+            line:    line    || null,
+            column:  column  || null,
+            stack:   stack   || ''
+          });
+        }
+
+        // --- 1. window.onerror ---
+        var _prevOnerror = window.onerror;
+        window.onerror = function (message, source, lineno, colno, error) {
+          _recordError(
+            'onerror',
+            message,
+            source,
+            lineno,
+            colno,
+            error && error.stack ? error.stack : ''
+          );
+          // Propager au handler précédent s'il existait
+          if (typeof _prevOnerror === 'function') {
+            return _prevOnerror.apply(this, arguments);
+          }
+          // Retourner false pour laisser l'erreur s'afficher normalement dans la console
+          return false;
+        };
+
+        // --- 2. window.addEventListener("error") ---
+        window.addEventListener('error', function (event) {
+          // Éviter le double-enregistrement avec window.onerror
+          // (les erreurs JS déclenchent les deux ; les erreurs de ressources
+          //  ne déclenchent QUE l'event listener)
+          if (event.error) {
+            // Erreur JS : déjà capturée par window.onerror, on skip
+            return;
+          }
+          // Erreur de ressource (img, script, link…)
+          var target = event.target || event.srcElement;
+          _recordError(
+            'resource-error',
+            'Échec de chargement de ressource : ' + (target && (target.src || target.href) ? (target.src || target.href) : 'inconnue'),
+            target && (target.src || target.href) ? (target.src || target.href) : '',
+            null,
+            null,
+            ''
+          );
+        }, true /* capture phase pour attraper les erreurs de ressources */);
+
+        // --- 3. window.addEventListener("unhandledrejection") ---
+        window.addEventListener('unhandledrejection', function (event) {
+          var reason = event.reason;
+          var message = '';
+          var stack   = '';
+
+          if (reason instanceof Error) {
+            message = reason.message;
+            stack   = reason.stack || '';
+          } else if (typeof reason === 'string') {
+            message = reason;
+          } else {
+            try {
+              message = JSON.stringify(reason);
+            } catch (e) {
+              message = String(reason);
+            }
+          }
+
+          _recordError(
+            'unhandledrejection',
+            message,
+            '',
+            null,
+            null,
+            stack
+          );
+          // L'erreur continue à s'afficher normalement dans la console
+        });
+
+        // --- API publiques ---
+        window.getConsoleErrors = function () {
+          return window.ConsoleErrors.errors;
+        };
+
+        window.clearConsoleErrors = function () {
+          window.ConsoleErrors.errors = [];
+        };
+
+      })();
+    </script>
+    <!-- ============================================================ -->
+
   </head>
   <body>
     <div id="root"></div>

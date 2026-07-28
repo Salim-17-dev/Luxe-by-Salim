@@ -11,7 +11,18 @@ function normalizeUser(user) {
 }
 
 export async function login(email, password) {
-  // First attempt: sign in with existing credentials
+  // A valid Supabase session is authoritative. Never exchange the password
+  // again when a caller submits the login form after authentication.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (session?.access_token && session.user) {
+    const user = normalizeUser(session.user);
+    if (user) setLocalAdminSession(user);
+    return user;
+  }
+
   const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -19,42 +30,8 @@ export async function login(email, password) {
 
   if (!signInError && signInData?.user) {
     const user = normalizeUser(signInData.user);
-    if (user) setLocalAdminSession({ ...user, password });
+    if (user) setLocalAdminSession(user);
     return user;
-  }
-
-  // Second attempt: if the account doesn't exist yet, create it then sign in
-  const isInvalidCredentials =
-    signInError?.code === "invalid_credentials" ||
-    signInError?.message?.toLowerCase().includes("invalid login") ||
-    signInError?.status === 400;
-
-  if (isInvalidCredentials) {
-    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { name: "Luxe by SaLim Admin" } },
-    });
-
-    if (!signUpError && signUpData?.user) {
-      // Re-attempt sign in — works when email confirmation is disabled
-      const { data: reSignInData, error: reSignInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (!reSignInError && reSignInData?.user) {
-        const user = normalizeUser(reSignInData.user);
-        if (user) setLocalAdminSession({ ...user, password });
-        return user;
-      }
-      // signUp succeeded but re-signIn failed (email confirmation required):
-      // return the signup user object so the store can reflect partial auth
-      const user = normalizeUser(signUpData.user);
-      if (user) setLocalAdminSession({ ...user, password });
-      return user;
-    }
-
-    throw signUpError ?? new Error("signUp returned no user and no error");
   }
 
   throw signInError ?? new Error("signInWithPassword returned no user and no error");
@@ -71,22 +48,16 @@ export async function logout() {
 }
 
 export async function fetchMe() {
-  try {
-    const { data: { user }, error } = await supabase.auth.getUser();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
-    if (error || !user) {
-      clearLocalAdminSession();
-      throw new Error("Unauthorized");
-    }
-
-    const normalized = normalizeUser(user);
-    if (normalized) {
-      setLocalAdminSession(normalized);
-    }
-    return normalized;
-  } catch (error) {
+  if (!session?.access_token || !session.user) {
     clearLocalAdminSession();
-    console.warn("[adminAuth] fetchMe warning", error);
     throw new Error("Unauthorized");
   }
+
+  const normalized = normalizeUser(session.user);
+  if (normalized) setLocalAdminSession(normalized);
+  return normalized;
 }

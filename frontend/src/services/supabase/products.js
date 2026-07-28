@@ -104,7 +104,7 @@ export async function fetchProducts(params = {}) {
       created_at,
       view_count,
       category:categories(id,name_fr,name_ar,slug,parent_id),
-      images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)
+      images:product_images(id,image_url,display_order,sort_order,is_primary)
     `, { count: 'exact' })
     .eq("is_active", true)
     .order("sort_order", { foreignTable: "product_images", ascending: true });
@@ -257,7 +257,7 @@ export async function fetchProductBySlug(slug) {
     .select(`
       id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,sale_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,created_at,view_count,
       category:categories(id,name_fr,name_ar,slug,parent_id),
-      images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)
+      images:product_images(id,image_url,display_order,sort_order,is_primary)
     `)
     .eq("slug", slug)
     .eq("is_active", true)
@@ -293,7 +293,7 @@ export async function fetchProductBySlug(slug) {
 
   const { data: relatedData } = await supabase
     .from("products")
-    .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)")
+    .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,display_order,sort_order,is_primary)")
     .eq("category_id", product.category_id)
     .eq("is_active", true)
     .neq("id", product.id)
@@ -337,7 +337,7 @@ export async function fetchProductBySlug(slug) {
 
       const { data: lookData } = await supabase
         .from("products")
-        .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,path,url,display_order,sort_order,is_primary)")
+        .select("id,slug,name_fr,name_ar,description_fr,description_ar,category_id,price,compare_at_price,stock,stock_quantity,low_stock_threshold,sku,color,is_featured,is_trending,labels,images:product_images(id,image_url,display_order,sort_order,is_primary)")
         .in("category_id", allCategoryIds)
         .eq("is_active", true)
         .limit(8);

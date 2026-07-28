@@ -1,3 +1,4 @@
+import './lib/debugLogger'; // 🔍 Système de diagnostic temporaire — à retirer en production
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './i18n'

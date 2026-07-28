@@ -1,9 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
+import { wrapSupabaseWithDebug } from "./debugLogger";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://epzjkxslcqhaexipxxzf.supabase.co";
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+const _rawSupabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -11,4 +12,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: false,
   },
 });
+
+// Proxy de diagnostic — aucune logique métier modifiée
+export const supabase = wrapSupabaseWithDebug(_rawSupabase);
 

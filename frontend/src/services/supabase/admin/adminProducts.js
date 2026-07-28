@@ -73,7 +73,7 @@ async function getProductUpdateSession() {
 }
 
 async function setProductPrimaryImage(productId, imageUrl) {
-  const { data, error } = await supabase.from("products").update({ image: imageUrl || null }).eq("id", productId).select("id,image").maybeSingle();
+  const { error } = await supabase.from("products").update({ image: imageUrl || null }).eq("id", productId);
   if (error) {
     throw error;
   }
@@ -360,14 +360,14 @@ export async function deleteProduct(id) {
     const { data: orderItems, error: orderItemsError } = await supabase.from("order_items").select("id").eq("product_id", id);
     if (orderItemsError) throw orderItemsError;
     if ((orderItems || []).length > 0) {
-      throw new Error("This product is referenced by existing orders.");
+      throw new Error("Ce produit est lié à des commandes existantes et ne peut pas être supprimé.");
     }
 
-    const { data: images } = await supabase.from("product_images").select("image_url, path, url").eq("product_id", id);
+    const { data: images } = await supabase.from("product_images").select("image_url").eq("product_id", id);
     if (images && images.length > 0) {
       const paths = images
-        .map((img) => getBucketPathFromUrl(img.image_url) || img.path || img.url)
-        .filter((path) => path);
+        .map((img) => getBucketPathFromUrl(img.image_url))
+        .filter(Boolean);
       if (paths.length > 0) {
         await supabase.storage.from("products").remove(paths);
       }
@@ -375,9 +375,13 @@ export async function deleteProduct(id) {
 
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw error;
-  } catch (error) {
+
+    // Sync local cache on success
     const items = readLocalProducts().filter((item) => String(item.id) !== String(id));
     writeLocalProducts(items);
+  } catch (error) {
+    // Re-throw so the UI can display the error toast
+    throw error;
   }
 }
 
@@ -389,7 +393,7 @@ export async function uploadProductImages(productId, files) {
       return { data: [] };
     }
 
-    const { data: existingImages, error: fetchErr } = await supabase.from("product_images").select("sort_order, image_url, path").eq("product_id", productId);
+    const { data: existingImages, error: fetchErr } = await supabase.from("product_images").select("sort_order, image_url").eq("product_id", productId);
     if (fetchErr) throw fetchErr;
 
     const { data: product, error: productErr } = await supabase.from("products").select("image").eq("id", productId).maybeSingle();
@@ -464,7 +468,7 @@ export async function uploadProductImages(productId, files) {
 
 export async function deleteProductImage(productId, imageId) {
   try {
-    const { data: img } = await supabase.from("product_images").select("image_url, path, url").eq("id", imageId).maybeSingle();
+    const { data: img } = await supabase.from("product_images").select("image_url").eq("id", imageId).maybeSingle();
     const path = getBucketPathFromUrl(img?.image_url) || img?.path || img?.url;
     if (path) {
       await supabase.storage.from("products").remove([path]);
@@ -475,7 +479,7 @@ export async function deleteProductImage(productId, imageId) {
 
     const { data: nextImage, error: nextErr } = await supabase
       .from("product_images")
-      .select("image_url, path, url")
+      .select("image_url")
       .eq("product_id", productId)
       .order("sort_order", { ascending: true })
       .limit(1)

@@ -9,28 +9,30 @@ function getThresholdValue(product) {
 }
 
 export async function fetchDashboardStats() {
-  const [ordersRes, productsRes, categoriesRes, messagesRes, promoRes, itemsRes] = await Promise.all([
-    supabase.from("orders").select("id, total, order_method, payment_method, created_at, status, customer_phone"),
-    supabase.from("products").select("id, stock, low_stock_threshold, is_active"),
-    supabase.from("categories").select("id"),
-    supabase.from("contact_messages").select("id"),
-    supabase.from("promo_codes").select("id, is_active, expires_at"),
-    supabase.from("order_items").select("product_id, product_name, quantity"),
+  // Run all queries independently — missing tables return [] instead of crashing
+  const safeQuery = async (promise) => {
+    try {
+      const res = await promise;
+      if (res.error) {
+        console.warn("[adminDashboard] query warning:", res.error.message);
+        return [];
+      }
+      return res.data || [];
+    } catch (e) {
+      console.warn("[adminDashboard] query exception:", e.message);
+      return [];
+    }
+  };
+
+  const [orders, products, categories, messages, promos, items] = await Promise.all([
+    safeQuery(supabase.from("orders").select("id, total, order_method, payment_method, created_at, status, customer_phone")),
+    safeQuery(supabase.from("products").select("id, stock, low_stock_threshold, is_active")),
+    safeQuery(supabase.from("categories").select("id")),
+    safeQuery(supabase.from("contact_messages").select("id")),
+    safeQuery(supabase.from("promo_codes").select("id, is_active, expires_at")),
+    safeQuery(supabase.from("order_items").select("product_id, product_name, quantity")),
   ]);
 
-  if (ordersRes.error) throw ordersRes.error;
-  if (productsRes.error) throw productsRes.error;
-  if (categoriesRes.error) throw categoriesRes.error;
-  if (messagesRes.error) throw messagesRes.error;
-  if (promoRes.error) throw promoRes.error;
-  if (itemsRes.error) throw itemsRes.error;
-
-  const orders = ordersRes.data || [];
-  const products = productsRes.data || [];
-  const categories = categoriesRes.data || [];
-  const messages = messagesRes.data || [];
-  const promos = promoRes.data || [];
-  const items = itemsRes.data || [];
 
   const totalOrders = orders.length;
   const pct = (count) => (totalOrders === 0 ? 0 : Math.round((count / totalOrders) * 100));

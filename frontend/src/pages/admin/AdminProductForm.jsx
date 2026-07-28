@@ -53,6 +53,7 @@ export default function AdminProductForm() {
   useEffect(() => {
     if (!isEditing) return;
     fetchAdminProduct(id).then((product) => {
+      if (!product) return;
       setForm({
         category_id: product.category_id,
         name_fr: product.name_fr || "",

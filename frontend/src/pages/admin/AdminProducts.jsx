@@ -150,8 +150,8 @@ export default function AdminProducts() {
                 <p className="truncate text-sm font-medium text-ink dark:text-white">{getProductName(product, i18n.language)}</p>
                 <div className="mt-1 flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#D4AF37]">{formatCurrency(product.price)}</span>
-                  <span className={`text-xs ${product.stock_quantity <= 0 ? "text-red-500" : product.stock_quantity <= 5 ? "text-orange-500" : "text-muted dark:text-white/40"}`}>
-                    {product.stock_quantity}
+                  <span className={`text-xs ${product.stock <= 0 ? "text-red-500" : product.stock <= 5 ? "text-orange-500" : "text-muted dark:text-white/40"}`}>
+                    {product.stock}
                   </span>
                 </div>
               </div>
@@ -189,8 +189,8 @@ export default function AdminProducts() {
                     </td>
                     <td className="px-4 py-3 font-semibold text-[#D4AF37]">{formatCurrency(product.price)}</td>
                     <td className="px-4 py-3">
-                      <span className={`font-medium ${product.stock_quantity <= 0 ? "text-red-500" : product.stock_quantity <= 5 ? "text-orange-500" : "text-ink dark:text-white"}`}>
-                        {product.stock_quantity}
+                      <span className={`font-medium ${product.stock <= 0 ? "text-red-500" : product.stock <= 5 ? "text-orange-500" : "text-ink dark:text-white"}`}>
+                        {product.stock}
                       </span>
                     </td>
                     <td className="px-4 py-3">
