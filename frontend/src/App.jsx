@@ -4,6 +4,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { BrowserRouter } from "react-router-dom";
 import { isRtl } from "./i18n";
 import AppRoutes from "./routes/router";
+import ScrollToTop from "./components/ui/ScrollToTop";
 import { useAdminAuthStore } from "./features/auth/adminAuthStore";
 
 function useDirectionSync() {
@@ -33,6 +34,7 @@ function App() {
   return (
     <HelmetProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <AppRoutes />
       </BrowserRouter>
     </HelmetProvider>

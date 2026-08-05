@@ -19,6 +19,13 @@ CREATE POLICY "public_orders_insert"
   FOR INSERT
   WITH CHECK (auth.role() IN ('anon', 'authenticated'));
 
+DROP POLICY IF EXISTS "public_orders_update" ON public.orders;
+CREATE POLICY "public_orders_update"
+  ON public.orders
+  FOR UPDATE
+  USING (auth.role() = 'authenticated')
+  WITH CHECK (auth.role() = 'authenticated');
+
 DROP POLICY IF EXISTS "public_order_items_select" ON public.order_items;
 CREATE POLICY "public_order_items_select"
   ON public.order_items

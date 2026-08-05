@@ -1,4 +1,4 @@
-export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "212600000000";
+export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "212702749209";
 
 export const SOCIAL_LINKS = {
   instagram: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma",

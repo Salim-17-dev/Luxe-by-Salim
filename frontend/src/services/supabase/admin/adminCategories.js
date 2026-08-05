@@ -44,7 +44,7 @@ export async function fetchAdminCategories() {
         ...category,
         // normalize to what Admin UI expects
         name: {
-          fr: category.name || legacy.fr || "",
+          fr: category.name_fr || category.name || legacy.fr || "",
           ar: category.name_ar || legacy.ar || "",
         },
       };
@@ -68,6 +68,7 @@ async function tryInsertUsingLegacyName(row) {
 export async function createCategory(payload) {
   const slug = payload.slug || (await generateUniqueSlug(payload.name?.fr || payload.name));
   const row = {
+    name_fr: payload.name?.fr || "",
     name: payload.name?.fr || "",
     name_ar: payload.name?.ar || "",
     slug,
@@ -89,6 +90,7 @@ export async function createCategory(payload) {
 
 export async function updateCategory(id, payload) {
   const row = {
+    name_fr: payload.name?.fr || "",
     name: payload.name?.fr || "",
     name_ar: payload.name?.ar || "",
     slug: payload.slug,

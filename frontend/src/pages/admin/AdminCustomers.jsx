@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AdminStateCard from "../../components/admin/AdminStateCard";
 import { formatCurrency } from "../../lib/formatCurrency";
@@ -15,6 +16,7 @@ export default function AdminCustomers() {
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 350);
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,12 +76,19 @@ export default function AdminCustomers() {
             </thead>
             <tbody>
               {customers.map((customer) => (
-                <tr key={customer.customer_phone} className="border-b border-gray-light last:border-0 hover:bg-gray-light/50 dark:border-white/10 dark:hover:bg-white/5">
+                <tr
+                  key={customer.customer_phone}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => navigate(`/admin/commandes?customer=${encodeURIComponent(customer.customer_phone)}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(`/admin/commandes?customer=${encodeURIComponent(customer.customer_phone)}`) }}
+                  className="cursor-pointer border-b border-gray-light last:border-0 hover:bg-gray-light/50 dark:border-white/10 dark:hover:bg-white/5"
+                >
                   <td className="p-4 text-ink dark:text-gray-100">{customer.customer_name}</td>
                   <td className="p-4 text-ink dark:text-gray-200">{customer.customer_phone}</td>
                   <td className="p-4 text-ink dark:text-gray-200">{customer.orders_count}</td>
                   <td className="p-4 text-ink dark:text-gray-200">{formatCurrency(customer.total_spent)}</td>
-                  <td className="p-4 text-ink dark:text-gray-200">{new Date(customer.last_order_at).toLocaleDateString()}</td>
+                  <td className="p-4 text-ink dark:text-gray-200">{customer.last_order_at ? new Date(customer.last_order_at).toLocaleDateString() : ''}</td>
                 </tr>
               ))}
             </tbody>

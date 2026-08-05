@@ -247,6 +247,6 @@ export const demoOrders = [
 export const demoSettings = {
   flat_shipping_rate: '30',
   free_shipping_threshold: '500',
-  whatsapp_number: '212600000000',
+  whatsapp_number: '212702749209',
   instagram_url: 'https://www.instagram.com/luxebysalim.ma',
 };

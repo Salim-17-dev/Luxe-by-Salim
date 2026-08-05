@@ -16,3 +16,8 @@ const _rawSupabase = createClient(supabaseUrl, supabaseAnonKey, {
 // Proxy de diagnostic — aucune logique métier modifiée
 export const supabase = wrapSupabaseWithDebug(_rawSupabase);
 
+// Expose the client for console debugging in development only
+if (import.meta.env.DEV && typeof window !== "undefined") {
+  window.supabase = supabase;
+}
+

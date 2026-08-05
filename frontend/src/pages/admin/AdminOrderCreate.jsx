@@ -10,7 +10,7 @@ import { createAdminOrder } from "../../services/supabase/admin/adminOrders";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { getProductName } from "../../lib/localizationHelpers";
 
-const initialForm = { customer_name: "", customer_phone: "", customer_city: "", customer_address: "", notes: "" };
+const initialForm = { customer_name: "", customer_email: "", customer_phone: "", customer_city: "", customer_address: "", notes: "" };
 
 export default function AdminOrderCreate() {
   const { t, i18n } = useTranslation("admin");
@@ -110,6 +110,7 @@ export default function AdminOrderCreate() {
           <section className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:bg-gray-900 dark:border dark:border-white/10">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label={t("orders.customer")} required value={form.customer_name} onChange={handleChange("customer_name")} error={errors.customer_name?.[0]} />
+              <Input label="Email" type="email" required value={form.customer_email} onChange={handleChange("customer_email")} error={errors.customer_email?.[0]} />
               <Input label={t("orders.phone")} required value={form.customer_phone} onChange={handleChange("customer_phone")} error={errors.customer_phone?.[0]} />
               <Input label={t("orders.city")} required value={form.customer_city} onChange={handleChange("customer_city")} error={errors.customer_city?.[0]} />
               <div className="sm:col-span-2">

@@ -15,6 +15,7 @@ import { getProductName } from "../lib/localizationHelpers";
 
 const initialForm = {
   customer_name: "",
+  customer_email: "",
   customer_phone: "",
   customer_city: "",
   customer_address: "",
@@ -119,6 +120,7 @@ export default function Checkout() {
             <h2 className="mb-5 font-display text-lg font-semibold text-ink">{t("sections.contact")}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label={t("form.fullName")} required value={form.customer_name} onChange={handleChange("customer_name")} error={errors.customer_name?.[0]} />
+              <Input label="Email" type="email" required value={form.customer_email} onChange={handleChange("customer_email")} error={errors.customer_email?.[0]} />
               <Input label={t("form.phone")} required value={form.customer_phone} onChange={handleChange("customer_phone")} error={errors.customer_phone?.[0]} />
               <Input label={t("form.city")} required value={form.customer_city} onChange={handleChange("customer_city")} error={errors.customer_city?.[0]} />
               <div className="sm:col-span-2">

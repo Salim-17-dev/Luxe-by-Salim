@@ -74,7 +74,6 @@ function SidebarContent({ t, collapsed, setCollapsed, mobileOpen, setMobileOpen,
   const dividerColor = darkMode ? "rgba(255,255,255,0.08)" : "#E5E7EB";
   const textPrimary = darkMode ? "#F9FAFB" : "#111827";
   const textMuted = darkMode ? "#9CA3AF" : "#6B7280";
-  const logoBg = darkMode ? "#1F2937" : "#F8F8F8";
 
   return (
     <div className="flex h-full flex-col">
@@ -84,19 +83,57 @@ function SidebarContent({ t, collapsed, setCollapsed, mobileOpen, setMobileOpen,
         style={{ borderBottom: `1px solid ${dividerColor}` }}
       >
         {collapsed ? (
-          /* Mode réduit : icône carrée du logo SVG */
-          <img
-            src="/logo.png"
-            alt="Luxe by SaLim"
-            style={{ height: 36, width: 36, objectFit: "contain" }}
-          />
+          /* Mode réduit : icône carrée du logo */
+          <div
+            style={darkMode ? {
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#FFFFFF",
+              borderRadius: 10,
+              overflow: "hidden",
+              boxShadow: "0 0 0 1px rgba(231,196,92,0.58), 0 0 14px rgba(212,175,55,0.18), 0 7px 16px rgba(0,0,0,0.38)",
+            } : {}}
+          >
+            <img
+              src="/logo.png"
+              alt="Luxe By SaLim"
+               style={{ display: "block", height: 36, width: 36, objectFit: "contain" }}
+            />
+          </div>
         ) : (
           /* Mode étendu : logo complet */
-          <img
-            src="/logo.png"
-            alt="Luxe by SaLim"
-            style={{ height: 40, width: "auto", objectFit: "contain", maxWidth: 160 }}
-          />
+          <div className="flex min-w-0 items-center gap-3">
+          <div
+            style={darkMode ? {
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#FFFFFF",
+              borderRadius: 12,
+              overflow: "hidden",
+              boxShadow: "0 0 0 1px rgba(231,196,92,0.58), 0 0 16px rgba(212,175,55,0.18), 0 7px 18px rgba(0,0,0,0.38)",
+            } : {}}
+          >
+            <img
+              src="/logo.png"
+              alt="Luxe By SaLim"
+              style={{ display: "block", height: 40, width: "auto", objectFit: "contain", maxWidth: 160 }}
+            />
+          </div>
+          <div className="min-w-0 leading-none">
+              <p className="font-display text-[15px] font-semibold tracking-[0.08em]">
+                <span style={{ color: darkMode ? "#E8C45A" : "#D6AD32" }}>Luxe</span>{" "}
+                <span style={{ color: darkMode ? "#4FB8B1" : "#0B6263" }}>by SaLim</span>
+              </p>
+              <p
+                className="mt-1.5 text-[9px] font-semibold tracking-[0.22em]"
+                 style={{ color: darkMode ? "#F0D67A" : "#D6AD32" }}
+              >
+                ADMIN DASHBOARD
+              </p>
+          </div>
+          </div>
         )}
       </div>
 

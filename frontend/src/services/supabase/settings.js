@@ -8,7 +8,7 @@ export async function fetchSettings() {
   const defaults = {
     flat_shipping_rate: "30",
     free_shipping_threshold: "500",
-    whatsapp_number: import.meta.env.VITE_WHATSAPP_NUMBER || "212600000000",
+    whatsapp_number: import.meta.env.VITE_WHATSAPP_NUMBER || "212702749209",
     instagram_url: import.meta.env.VITE_INSTAGRAM_URL || "https://www.instagram.com/luxebysalim.ma",
     facebook_url: import.meta.env.VITE_FACEBOOK_URL || "https://facebook.com/luxebysalim.ma",
     tiktok_url: import.meta.env.VITE_TIKTOK_URL || "https://tiktok.com/@luxebysalim.ma",
@@ -25,5 +25,10 @@ export async function fetchSettings() {
     if (k) mapped[k] = v;
   });
 
-  return { ...defaults, ...mapped };
+  return {
+    ...defaults,
+    ...mapped,
+    // Keep public WhatsApp links aligned with the configured business number.
+    whatsapp_number: import.meta.env.VITE_WHATSAPP_NUMBER || "212702749209",
+  };
 }

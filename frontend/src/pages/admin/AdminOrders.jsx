@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import OrderStatusBadge from "../../components/admin/OrderStatusBadge";
 import AdminStateCard from "../../components/admin/AdminStateCard";
@@ -25,14 +25,18 @@ export default function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 350);
+  const location = useLocation();
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
+      const queryParams = new URLSearchParams(location.search);
+      const customerPhone = queryParams.get("customer") || undefined;
       const res = await fetchAdminOrders({
         status: statusFilter || undefined,
         search: debouncedSearch || undefined,
+        customer: customerPhone,
         page,
         per_page: 15,
       });
@@ -45,10 +49,10 @@ export default function AdminOrders() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, debouncedSearch, page, t]);
+  }, [statusFilter, debouncedSearch, page, t, location.search]);
 
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { setPage(1); }, [statusFilter, debouncedSearch]);
+  useEffect(() => { setPage(1); }, [statusFilter, debouncedSearch, location.search]);
 
   return (
     <div className="space-y-5">

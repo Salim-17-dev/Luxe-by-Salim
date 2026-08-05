@@ -11,7 +11,7 @@ function mapAdmin(user) {
   return {
     id: user.id,
     email: user.email,
-    name: user.user_metadata?.name || user.name || "Luxe by SaLim Admin",
+    name: user.user_metadata?.name || user.name || "Luxe By SaLim Admin",
   };
 }
 

@@ -28,9 +28,14 @@ export default function Footer() {
             <div className="mb-4">
               <img
                 src="/logo.png"
-                alt="Luxe by SaLim"
+                alt="Luxe By SaLim"
                 style={{ height: 44, width: "auto", objectFit: "contain" }}
               />
+              <div className="mt-2 text-lg font-semibold text-ink">
+                <span className="brand-title" aria-label="Luxe By SaLim">
+                  <span>Luxe</span> By SaLim
+                </span>
+              </div>
             </div>
 
             <p className="text-sm leading-relaxed text-ink/60">{t("common:footer.about")}</p>
@@ -88,7 +93,7 @@ export default function Footer() {
           className="mt-10 pt-6 text-center text-xs text-ink/40"
           style={{ borderTop: "1px solid rgba(212,175,55,0.15)" }}
         >
-          © {new Date().getFullYear()} Luxe by SaLim — {t("common:footer.rights")}
+          © {new Date().getFullYear()} Luxe By SaLim — {t("common:footer.rights")}
         </div>
       </div>
     </footer>

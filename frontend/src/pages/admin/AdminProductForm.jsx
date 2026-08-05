@@ -104,8 +104,8 @@ export default function AdminProductForm() {
         }
         pendingFilesRef.current = [];
         setPendingFiles([]);
-        navigate(`/admin/produits/${created.id}/modifier`, { replace: true });
-        return;
+        showToast(t("products.saved") || "Produit ajouté avec succès.");
+        navigate("/admin/produits", { replace: true });
       }
     } catch (err) {
       showToast(err?.message || t("common:error") || "An error occurred");

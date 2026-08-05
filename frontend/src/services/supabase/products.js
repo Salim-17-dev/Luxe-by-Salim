@@ -18,8 +18,8 @@ function transformProduct(p) {
       : p.sale_price != null
       ? Number(p.sale_price)
       : null;
-  // Actual column is 'stock', stock_quantity may be added later
-  const stock_quantity = Number(p.stock_quantity ?? p.stock ?? 0);
+  // Prefer the current 'stock' value; legacy 'stock_quantity' may exist and be stale.
+  const stock_quantity = Number(p.stock ?? p.stock_quantity ?? 0);
   const low_stock_threshold = Number(p.low_stock_threshold || 5);
 
   const images = (p.images || []).map((img) => {

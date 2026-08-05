@@ -59,14 +59,13 @@ export default function Header() {
         <Link to="/" className="group flex items-center">
           <img
             src="/logo.png"
-            alt="Luxe by SaLim"
+            alt="Luxe By SaLim"
             style={{ height: 52, width: "auto", objectFit: "contain" }}
           />
-          <span className="brand-title" aria-label="Luxe by SaLim">
+          <span className="brand-title" aria-label="Luxe By SaLim">
             <span>Luxe</span> by SaLim
           </span>
         </Link>
-
 
 
         <nav className="hidden items-center gap-8 lg:flex">

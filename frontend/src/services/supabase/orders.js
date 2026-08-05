@@ -156,6 +156,7 @@ export async function createOrderRecord(payload) {
     const orderPayload = {
       order_number: generateOrderNumber(),
       customer_name: payload.customer_name,
+      customer_email: payload.customer_email || null,
       customer_phone: payload.customer_phone,
       customer_city: payload.customer_city,
       customer_address: payload.customer_address,

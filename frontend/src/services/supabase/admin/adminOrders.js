@@ -31,6 +31,10 @@ export async function fetchAdminOrders(params = {}) {
     query = query.or(`order_number.ilike.${term},customer_name.ilike.${term},customer_phone.ilike.${term}`);
   }
 
+  if (params.customer) {
+    query = query.eq("customer_phone", params.customer);
+  }
+
   const { data, error } = await query;
   if (error) {
     throw error;
@@ -108,16 +112,22 @@ export async function fetchAdminOrder(id) {
   return data ? normalizeOrder(data) : null;
 }
 
-export async function updateOrderStatus(id, status) {
+export async function updateOrderStatus(id, status, paymentStatus) {
+  const changes = { status };
+  if (paymentStatus !== undefined) changes.payment_status = paymentStatus;
   const { data, error } = await supabase
     .from("orders")
-    .update({ status })
+    .update(changes)
     .eq("id", id)
     .select("*, items:order_items(*)")
-    .single();
+    .maybeSingle();
 
   if (error) {
     throw error;
+  }
+
+  if (!data) {
+    throw new Error("Aucune commande mise à jour. Vérifiez votre session ou les politiques Supabase.");
   }
 
   return normalizeOrder(data);

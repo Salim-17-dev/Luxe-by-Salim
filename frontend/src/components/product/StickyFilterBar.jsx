@@ -19,7 +19,7 @@ export default function StickyFilterBar({
   totalResults,
 }) {
   const { t } = useTranslation("shop");
-  const [openPanel, setOpenPanel] = useState(null); // 'price' | 'color' | 'availability' | 'sort' | 'mobile'
+  const [openPanel, setOpenPanel] = useState(null); // 'filters' | 'mobile'
   const barRef = useRef(null);
 
   // Close panel on outside click
@@ -36,8 +36,6 @@ export default function StickyFilterBar({
   function toggle(panel) {
     setOpenPanel((prev) => (prev === panel ? null : panel));
   }
-
-  const activeColorHex = filters.color ? PRODUCT_COLORS[filters.color] : null;
 
   const pillBase =
     "flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-all duration-200 cursor-pointer select-none whitespace-nowrap";
@@ -106,42 +104,16 @@ export default function StickyFilterBar({
 
           <div className="h-5 w-px bg-gray-mid/60" />
 
-          {/* Price */}
+          {/* Unified product filters */}
           <button
             type="button"
-            onClick={() => toggle("price")}
-            className={`${pillBase} ${filters.min_price || filters.max_price ? pillActive : pillIdle} ${openPanel === "price" ? "ring-2 ring-violet/30" : ""}`}
+            onClick={() => toggle("filters")}
+            className={`${pillBase} ${filters.min_price || filters.max_price || filters.color || filters.availability ? pillActive : pillIdle} ${openPanel === "filters" ? "ring-2 ring-violet/30" : ""}`}
           >
-            <PriceIcon className="h-3.5 w-3.5" />
-            {t("filters.price")}
-            {(filters.min_price || filters.max_price) && <span className="ms-0.5 h-1.5 w-1.5 rounded-full bg-current" />}
-            <ChevronIcon open={openPanel === "price"} />
-          </button>
-
-          {/* Color */}
-          <button
-            type="button"
-            onClick={() => toggle("color")}
-            className={`${pillBase} ${filters.color ? pillActive : pillIdle} ${openPanel === "color" ? "ring-2 ring-violet/30" : ""}`}
-          >
-            {activeColorHex ? (
-              <span className="h-3.5 w-3.5 rounded-full border border-white/50 shadow-sm" style={{ backgroundColor: activeColorHex }} />
-            ) : (
-              <ColorIcon className="h-3.5 w-3.5" />
-            )}
-            {t("filters.color")}
-            <ChevronIcon open={openPanel === "color"} />
-          </button>
-
-          {/* Availability */}
-          <button
-            type="button"
-            onClick={() => toggle("availability")}
-            className={`${pillBase} ${filters.availability ? pillActive : pillIdle} ${openPanel === "availability" ? "ring-2 ring-violet/30" : ""}`}
-          >
-            <StockIcon className="h-3.5 w-3.5" />
-            {t("filters.availability")}
-            <ChevronIcon open={openPanel === "availability"} />
+            <FilterIcon className="h-3.5 w-3.5" />
+            {t("filters.title")}
+            {(filters.min_price || filters.max_price || filters.color || filters.availability) && <span className="ms-0.5 h-1.5 w-1.5 rounded-full bg-current" />}
+            <ChevronIcon open={openPanel === "filters"} />
           </button>
 
           <div className="ms-auto flex items-center gap-2">
@@ -154,17 +126,6 @@ export default function StickyFilterBar({
                 {t("filters.reset")}
               </button>
             )}
-
-            {/* Sort */}
-            <button
-              type="button"
-              onClick={() => toggle("sort")}
-              className={`${pillBase} ${pillIdle} ${openPanel === "sort" ? "ring-2 ring-violet/30" : ""}`}
-            >
-              <SortIcon className="h-3.5 w-3.5" />
-              {sortLabels[sort]}
-              <ChevronIcon open={openPanel === "sort"} />
-            </button>
           </div>
         </div>
 
@@ -191,13 +152,6 @@ export default function StickyFilterBar({
             {t("filters.title")}
             {hasActiveFilters && <span className="ms-0.5 h-1.5 w-1.5 rounded-full bg-current" />}
           </button>
-          <button
-            type="button"
-            onClick={() => toggle("mobile")}
-            className={`${pillBase} shrink-0 ${pillIdle}`}
-          >
-            <SortIcon className="h-4 w-4" />
-          </button>
         </div>
 
         {totalResults !== null && (
@@ -209,17 +163,16 @@ export default function StickyFilterBar({
 
       {/* Dropdown panels — desktop only */}
       <AnimatePresence>
-        {openPanel && openPanel !== "mobile" && (
+        {openPanel === "filters" && (
           <motion.div
-            key={openPanel}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
             className="absolute inset-x-0 hidden glass-panel border-b border-gray-mid/30 px-4 py-4 shadow-[0_8px_32px_rgba(124, 58, 237,0.12)] md:block sm:px-6 lg:px-8"
           >
-            {openPanel === "price" && (
-              <div className="mx-auto max-w-xs">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div>
                 <p className="mb-3 text-sm font-medium text-ink">{t("filters.price")}</p>
                 <PriceRangeSlider
                   minValue={filters.min_price ? Number(filters.min_price) : null}
@@ -227,9 +180,6 @@ export default function StickyFilterBar({
                   onChange={({ min, max }) => onFilterChange({ ...filters, min_price: min, max_price: max })}
                 />
               </div>
-            )}
-
-            {openPanel === "color" && (
               <div>
                 <p className="mb-3 text-sm font-medium text-ink">{t("filters.color")}</p>
                 <div className="flex flex-wrap gap-3">
@@ -255,9 +205,6 @@ export default function StickyFilterBar({
                   )}
                 </div>
               </div>
-            )}
-
-            {openPanel === "availability" && (
               <div>
                 <p className="mb-3 text-sm font-medium text-ink">{t("filters.availability")}</p>
                 <div className="flex flex-wrap gap-2">
@@ -277,9 +224,6 @@ export default function StickyFilterBar({
                   })}
                 </div>
               </div>
-            )}
-
-            {openPanel === "sort" && (
               <div>
                 <p className="mb-3 text-sm font-medium text-ink">{t("sort.label")}</p>
                 <div className="flex flex-wrap gap-2">
@@ -295,7 +239,7 @@ export default function StickyFilterBar({
                   ))}
                 </div>
               </div>
-            )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -310,8 +254,8 @@ export default function StickyFilterBar({
               onClick={() => setOpenPanel(null)}
             />
             <motion.div
-              className="fixed inset-x-0 top-0 z-50 max-h-[85vh] overflow-y-auto rounded-b-[28px] bg-white p-5 shadow-2xl md:hidden"
-              initial={{ y: "-100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }}
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-[28px] bg-white p-5 shadow-2xl md:hidden"
+              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
               <div className="mb-4 flex items-center justify-between">

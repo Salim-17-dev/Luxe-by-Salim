@@ -357,6 +357,16 @@ export async function updateProduct(id, payload) {
 
 export async function deleteProduct(id) {
   try {
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+    if (!session?.access_token || !session.user) {
+      throw new Error("Session admin invalide. Veuillez vous reconnecter.");
+    }
+
     const { data: orderItems, error: orderItemsError } = await supabase.from("order_items").select("id").eq("product_id", id);
     if (orderItemsError) throw orderItemsError;
     if ((orderItems || []).length > 0) {
@@ -373,8 +383,37 @@ export async function deleteProduct(id) {
       }
     }
 
-    const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) throw error;
+    const { data: existingProduct, error: existingErr } = await supabase
+      .from("products")
+      .select("id")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (existingErr) throw existingErr;
+    if (!existingProduct) {
+      throw new Error("Produit introuvable ou déjà supprimé.");
+    }
+
+    const { data: deletedProduct, error: deleteErr } = await supabase
+      .from("products")
+      .delete()
+      .select("id")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (deleteErr) {
+      if (deleteErr.status === 406 || /Cannot coerce.*single/.test(deleteErr.message || "")) {
+        throw new Error(
+          "La suppression a échoué. Vérifiez les permissions d'accès au produit dans Supabase et assurez-vous que la session admin est valide."
+        );
+      }
+      throw deleteErr;
+    }
+    if (!deletedProduct || !deletedProduct.id) {
+      throw new Error(
+        "La suppression a échoué. Vérifiez les permissions d'accès au produit dans Supabase et assurez-vous que la session admin est valide."
+      );
+    }
 
     // Sync local cache on success
     const items = readLocalProducts().filter((item) => String(item.id) !== String(id));
